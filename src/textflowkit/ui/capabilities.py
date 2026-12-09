@@ -35,6 +35,7 @@ OPTIONAL_EXTRAS: tuple[tuple[str, str, str], ...] = (
     ("export-pdf", "reportlab", "export"),
     ("whisper", "whisper", "whisper"),
     ("faster-whisper", "faster_whisper", "faster-whisper"),
+    ("cohere", "transformers", "cohere"),
     ("diarize", "pyannote.audio", "diarize"),
 )
 

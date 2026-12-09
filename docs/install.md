@@ -483,6 +483,47 @@ record is written. A saved request is checked the same way when it is resumed; a
 job that already finished is the exception - it is answered from its stored
 transcript and needs no engine.
 
+
+## Optional engine: Cohere Transcribe 2
+
+`cohere` runs [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0)
+(Apache 2.0) through Hugging Face `transformers` on the torch stack. It is
+**opt-in**: it is reached only by naming it, and it is not part of `all`.
+
+```bash
+python -m pip install "textflowkit[cohere]"
+python -m pip install "transformers @ git+https://github.com/huggingface/transformers"
+textflowkit transcribe meeting.mp4 --engine cohere
+```
+
+The second line is needed for now. The model code is on `transformers` git main
+and in no release yet (5.27.0 does not have it). A package on PyPI cannot depend
+on a git URL, so the extra installs the released stack, and the engine refuses to
+run, with this install line, until the model code is present. When a release
+has it, the second line is no longer needed.
+
+- Models: `cohere-transcribe-2.0` (default, 2B parameters, a 4.3 GB download on
+  first use) and `cohere-transcribe-2.0-nano` (450M). Each name is pinned to a
+  tested Hugging Face revision.
+- Languages: ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi, zh. Another
+  language is refused before any work. With no `--language`, the model detects
+  the language but does not report it, so the transcript's language is empty.
+  Pass `--language` for short clips.
+- Device: the one torch picks (CUDA or ROCm when torch sees a GPU, else CPU).
+  float32 on CPU, bfloat16 on a GPU.
+- Word times: yes. Speaker labels: no (use `--diarize`). Streaming: no. Custom
+  vocabulary: no.
+- Transcript style: `verbatim` (default) keeps fillers such as "um". The Python
+  API also takes `get_engine("cohere", transcript_mode="clean")`, which removes
+  them; the command line, MCP and HTTP surfaces use the default.
+- Long audio is sent to the model in pieces of at most 5 minutes, each cut at a
+  quiet moment, so memory stays bounded on a long meeting.
+- The same ROCm advice as for faster-whisper applies: installing this extra
+  resolves torch, so on an existing ROCm build install with `--no-deps` and add
+  `transformers` yourself.
+
+No speed or accuracy claim is made here; measure on your own machine.
+
 ## Optional AI proofreading (introduced in v0.1.12)
 
 In v0.1.19, select **Side-by-side AI comparison** for full-workspace reading with

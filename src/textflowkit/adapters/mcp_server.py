@@ -285,7 +285,8 @@ def transcribe_media(
         model: Model name. When omitted it resolves to the selected engine's own
             default: 'whistle' for the Whistle engine (the default), or a
             Whisper size ('tiny', 'base', 'small', 'medium', 'large') when
-            'whisper' or 'faster-whisper' is selected.
+            'whisper' or 'faster-whisper' is selected, or
+            'cohere-transcribe-2.0' when 'cohere' is selected.
         device: Torch device ('cuda' or 'cpu'). Auto-detected when omitted. This
             applies to the Whisper-family engines; Whistle is CPU-only and a
             non-CPU device is refused rather than quietly ignored.
@@ -300,8 +301,9 @@ def transcribe_media(
             that needs no torch) or 'whisper' (openai-whisper on the torch stack
             - ROCm on AMD, CUDA on NVIDIA, CPU otherwise; needs the whisper
             extra), or the opt-in 'faster-whisper', a CTranslate2 engine for CPU
-            and Apple Silicon that needs the faster-whisper extra. No speed or
-            accuracy comparison is claimed here.
+            and Apple Silicon that needs the faster-whisper extra, or the opt-in
+            'cohere' (Cohere Transcribe 2 on the torch stack; needs the cohere
+            extra). No speed or accuracy comparison is claimed here.
     """
     fmt_list = [f.strip().lower().lstrip(".") for f in formats.split(",") if f.strip()]
     bad = [f for f in fmt_list if f not in SUPPORTED_FORMATS]
@@ -371,7 +373,8 @@ def submit_batch_media(
         output_dir: Directory to write rendered files into.
         model: Model name. When omitted it resolves to the selected engine's own
             default: 'whistle' for the Whistle engine (the default), or a
-            Whisper size when 'whisper'/'faster-whisper' is selected.
+            Whisper size when 'whisper'/'faster-whisper' is selected, or
+            'cohere-transcribe-2.0' for 'cohere'.
         device: Torch device ('cuda' or 'cpu'). Auto-detected when omitted.
             Applies to the Whisper-family engines; Whistle is CPU-only.
         cookies_from_browser: Pass cookies to yt-dlp from a browser, e.g.
@@ -382,7 +385,8 @@ def submit_batch_media(
         engine: Speech engine, applied to every job. 'whistle' (the default: a
             CPU-only native engine that needs no torch), 'whisper' (openai-whisper
             on the torch stack; needs the whisper extra), or the opt-in
-            'faster-whisper' (CPU/Mac; needs the faster-whisper extra). This one
+            'faster-whisper' (CPU/Mac; needs the faster-whisper extra), or 'cohere'
+            (Cohere Transcribe 2; needs the cohere extra). This one
             engine is shared in every item's request, so an unusable engine (e.g.
             the optional extra is absent) fails every item at admission; the
             per-item errors carry each item's index and source.

@@ -265,7 +265,9 @@ which takes one shared set for every source).
 selects openai-whisper on the torch stack — ROCm on AMD, CUDA on NVIDIA, CPU
 otherwise — and needs `pip install "textflowkit[whisper]"`; `engine:
 "faster-whisper"` is the opt-in CTranslate2 engine for CPU and Apple Silicon that
-needs `pip install "textflowkit[faster-whisper]"`. An unknown engine name, an
+needs `pip install "textflowkit[faster-whisper]"`; `engine: "cohere"` is the
+opt-in Cohere Transcribe 2 engine that needs the `cohere` extra (see
+[install notes](install.md#optional-engine-cohere-transcribe-2)). An unknown engine name, an
 unsupported language or non-CPU device for Whistle, or a missing extra is refused
 rather than silently re-routed, and no speed or accuracy comparison between the
 engines is claimed. On a **single**

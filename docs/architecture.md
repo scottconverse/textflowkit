@@ -450,6 +450,7 @@ surface with its own loopback guard; the JSON HTTP token does not secure MCP.
 | Whistle native binary + pinned model | Default inference (CPU only) | Pinned first-use download, hash-verified; refusal on an unsupported platform (e.g. Intel Mac) |
 | PyTorch / openai-whisper | Explicit `whisper` engine | Optional `whisper` extra; preserve a working native-Windows ROCm stack during package install |
 | faster-whisper / CTranslate2 | Optional engine | CPU int8 by default; not an AMD-Windows GPU replacement |
+| transformers / Cohere Transcribe 2 | Optional `cohere` engine | Pinned model revisions; model code on transformers git main until a release has it |
 | Hugging Face / pyannote | Optional diarization | Separate gated access and token required |
 | Ollama | Optional translation | Explicit model required; cloud-tagged or remote hosts can send text off-machine |
 | Operator egress proxy | Production URL boundary | Must filter the destination at connection time; none is bundled |

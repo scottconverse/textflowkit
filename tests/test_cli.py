@@ -240,7 +240,7 @@ def test_doctor_optional_presence_does_not_import_packages(monkeypatch, capsys, 
     from textflowkit.sources import acquire
 
     distributions = {"mcp", "fastapi", "pyannote.audio", "openai-whisper",
-                     "faster-whisper", "python-docx", "reportlab"}
+                     "faster-whisper", "transformers", "python-docx", "reportlab"}
     queried = []
     def version(name):
         queried.append(name)
@@ -250,7 +250,8 @@ def test_doctor_optional_presence_does_not_import_packages(monkeypatch, capsys, 
         return "test-version"
     monkeypatch.setattr(metadata, "version", version)
     original_import = builtins.__import__
-    forbidden = {"mcp", "fastapi", "pyannote", "whisper", "faster_whisper", "docx", "reportlab"}
+    forbidden = {"mcp", "fastapi", "pyannote", "whisper", "faster_whisper", "transformers",
+                 "docx", "reportlab"}
     def guarded_import(name, *args, **kwargs):
         assert name.split(".")[0] not in forbidden, f"doctor imported optional package {name}"
         return original_import(name, *args, **kwargs)
@@ -266,7 +267,8 @@ def test_doctor_optional_presence_does_not_import_packages(monkeypatch, capsys, 
     assert cli.main(["doctor"]) == 0
     output = capsys.readouterr().out
     assert set(queried) == distributions
-    for label in ("mcp", "fastapi", "pyannote", "whisper", "faster-whisper", "python-docx", "reportlab"):
+    for label in ("mcp", "fastapi", "pyannote", "whisper", "faster-whisper", "transformers",
+                  "python-docx", "reportlab"):
         row = next(line for line in output.splitlines() if line.startswith(label + " "))
         if installed:
             assert "installed" in row and "test-version" in row

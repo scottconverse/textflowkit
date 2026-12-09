@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add the opt-in `cohere` engine: Cohere Transcribe 2 (Apache 2.0) through Hugging Face `transformers`, with word times, models `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano` pinned to tested revisions, 14 languages, and a `verbatim`/`clean` transcript style in the Python API. New `cohere` extra, not part of `all`. Its model code needs `transformers` from git main until a release includes it; the engine refuses with that install line otherwise. Whistle remains the default.
+
 ## v0.1.19 — 2026-10-21
 
 Core 0.1.19; optional fonts 0.1.6 unchanged. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.19). Whistle remains the default; no dependency, provider or no-telemetry policy changes.

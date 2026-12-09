@@ -258,7 +258,8 @@ class TranscribeRequest(BaseModel):
         description=(
             "Speech engine: 'whistle' (default, CPU-only, no torch), 'whisper' "
             "(openai-whisper on the torch stack; needs the whisper extra), or "
-            "'faster-whisper' (CPU/Mac; needs the faster-whisper extra)"
+            "'faster-whisper' (CPU/Mac; needs the faster-whisper extra), or "
+            "'cohere' (Cohere Transcribe 2 on the torch stack; needs the cohere extra)"
         ),
     )
 

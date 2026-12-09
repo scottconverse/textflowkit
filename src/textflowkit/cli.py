@@ -53,8 +53,9 @@ def _build_parser() -> argparse.ArgumentParser:
     t.add_argument("--output-dir", "-o", default=None, help="directory for written outputs")
     t.add_argument("--language", default=None, help="source language code (e.g. en); default auto-detect")
     t.add_argument("--model", default=None,
-                   help="model name; default is the engine's own (whistle, or a "
-                        "whisper size such as small/tiny for the whisper engines)")
+                   help="model name; default is the engine's own (whistle, a whisper "
+                        "size such as small/tiny for the whisper engines, or "
+                        "cohere-transcribe-2.0 / cohere-transcribe-2.0-nano for cohere)")
     t.add_argument("--device", default=None,
                    help="torch device (cuda/cpu) for the whisper engines; default auto (whistle is CPU-only)")
     t.add_argument(
@@ -64,7 +65,8 @@ def _build_parser() -> argparse.ArgumentParser:
             f"speech engine, one of {', '.join(ENGINE_CHOICES)} (default whistle: a "
             "CPU-only native engine needing no torch). whisper is openai-whisper on "
             "the torch/ROCm stack and needs the whisper extra; faster-whisper is an "
-            "opt-in CPU/Mac engine and needs its own extra"
+            "opt-in CPU/Mac engine and needs its own extra; cohere is Cohere "
+            "Transcribe 2 on the torch stack and needs the cohere extra"
         ),
     )
     t.add_argument(
@@ -103,8 +105,9 @@ def _build_parser() -> argparse.ArgumentParser:
     b.add_argument("--output-dir", "-o", default=None, help="directory for written outputs")
     b.add_argument("--language", default=None, help="source language code (e.g. en); default auto-detect")
     b.add_argument("--model", default=None,
-                   help="model name; default is the engine's own (whistle, or a "
-                        "whisper size such as small/tiny for the whisper engines)")
+                   help="model name; default is the engine's own (whistle, a whisper "
+                        "size such as small/tiny for the whisper engines, or "
+                        "cohere-transcribe-2.0 / cohere-transcribe-2.0-nano for cohere)")
     b.add_argument("--device", default=None,
                    help="torch device (cuda/cpu) for the whisper engines; default auto (whistle is CPU-only)")
     b.add_argument(
@@ -114,7 +117,8 @@ def _build_parser() -> argparse.ArgumentParser:
             f"speech engine, one of {', '.join(ENGINE_CHOICES)} (default whistle: a "
             "CPU-only native engine needing no torch). whisper is openai-whisper on "
             "the torch/ROCm stack and needs the whisper extra; faster-whisper is an "
-            "opt-in CPU/Mac engine and needs its own extra"
+            "opt-in CPU/Mac engine and needs its own extra; cohere is Cohere "
+            "Transcribe 2 on the torch stack and needs the cohere extra"
         ),
     )
     b.add_argument("--diarize", action="store_true", help="label speakers (same requirements as transcribe)")
@@ -498,6 +502,7 @@ def _cmd_doctor(_: argparse.Namespace) -> int:
         ("pyannote", "pyannote.audio"),
         ("whisper", "openai-whisper"),
         ("faster-whisper", "faster-whisper"),
+        ("transformers", "transformers"),
         ("python-docx", "python-docx"),
         ("reportlab", "reportlab"),
     ):
@@ -621,6 +626,18 @@ def _cmd_selftest(args: argparse.Namespace) -> int:
             )
         except Exception as exc:  # noqa: BLE001 - diagnostic
             bad("engine compute path", f"{type(exc).__name__}: {exc}")
+    elif args.engine in ("cohere", "cohere-transcribe"):
+        # Cohere Transcribe 2 runs on the torch stack through transformers. Report
+        # the device it would pick and whether the model code is installed; no
+        # weights are loaded here.
+        try:
+            from textflowkit.core.engine import CohereEngine, ensure_engine_available
+
+            ensure_engine_available("cohere")
+            engine = CohereEngine(model=args.model or "cohere-transcribe-2.0")
+            ok("engine compute path", f"cohere on {engine.device} (torch, transformers)")
+        except Exception as exc:  # noqa: BLE001 - diagnostic
+            bad("engine compute path", f"{type(exc).__name__}: {exc}")
     else:
         # Whistle runs on CPU as a native binary; there is no torch device to
         # probe. Report the engine and the platform it will actually select -
@@ -683,7 +700,7 @@ def _selftest_transcribe_input(engine, wav: Path, *, work_dir: Path) -> Path:
     """The WAV to hand the selected engine, normalized if the engine requires it.
 
     The bundled fixture is 22.05 kHz mono - the rate the Whisper-family engines
-    read directly. Whistle's native CLI requires **16 kHz** mono 16-bit PCM and
+    read directly. Whistle's native CLI (and the Cohere engine) requires **16 kHz** mono 16-bit PCM and
     refuses anything else, so passing the fixture through unchanged made
     ``selftest`` fail on the default engine even though the product works: the
     pipeline always decodes to 16 kHz via ``extract_audio`` before transcribing,
@@ -696,9 +713,10 @@ def _selftest_transcribe_input(engine, wav: Path, *, work_dir: Path) -> Path:
     engine reads it and removed with the directory afterwards - no global state
     or file is touched. Other engines get the fixture unchanged.
     """
+    from textflowkit.core.engine import CohereEngine
     from textflowkit.core.whistle import WhistleEngine, read_wav_info
 
-    if not isinstance(engine, WhistleEngine):
+    if not isinstance(engine, (WhistleEngine, CohereEngine)):
         return wav
     info = read_wav_info(wav)
     if info.sample_rate == 16000 and info.channels == 1 and info.sample_width == 2:

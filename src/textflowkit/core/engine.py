@@ -19,6 +19,13 @@ have to be compiled from source with `-DWITH_HIP=ON`. So this engine never
 guesses: with no device, or `cpu`, it runs CPU `int8`, and any other device
 string is passed to upstream unchanged rather than being quietly rewritten into
 something else.
+
+`cohere` (Cohere Transcribe 2, Apache 2.0) is an opt-in fourth engine on the
+torch stack, through Hugging Face `transformers`. It returns word times. It has
+no speaker labels, no streaming and no custom vocabulary. Its `transformers`
+support is only on git main at the time of writing, so the extra cannot pin a
+release that has it; the engine checks for the model code and names the install
+line when it is missing.
 """
 
 from __future__ import annotations
@@ -37,7 +44,7 @@ from textflowkit.core.model import Segment, Transcript, WordTiming
 DEFAULT_ENGINE = "whistle"
 
 #: Engines a caller may name. Aliases below resolve to these.
-ENGINE_CHOICES = ("whistle", "whisper", "faster-whisper")
+ENGINE_CHOICES = ("whistle", "whisper", "faster-whisper", "cohere")
 
 _ENGINE_ALIASES = {
     "whistle": "whistle",
@@ -45,6 +52,8 @@ _ENGINE_ALIASES = {
     "openai-whisper": "whisper",
     "default": DEFAULT_ENGINE,
     "faster-whisper": "faster-whisper",
+    "cohere": "cohere",
+    "cohere-transcribe": "cohere",
 }
 
 #: The default model name per canonical engine. `None` at a request surface
@@ -57,6 +66,7 @@ _ENGINE_DEFAULT_MODELS = {
     "whistle": "whistle",
     "whisper": "small",
     "faster-whisper": "small",
+    "cohere": "cohere-transcribe-2.0",
 }
 
 
@@ -74,6 +84,37 @@ FASTER_WHISPER_MISSING = (
     "'pip install \"textflowkit[faster-whisper]\"', or directly with "
     "'pip install faster-whisper'. The default engine (Whistle) needs no extra."
 )
+
+COHERE_MISSING = (
+    "The Cohere Transcribe 2 engine needs the cohere extra and a transformers "
+    "build that includes the model. Install with: pip install \"textflowkit[cohere]\" "
+    "and then pip install \"transformers @ git+https://github.com/huggingface/transformers\" "
+    "until a transformers release includes it. The default engine (Whistle) needs no extra."
+)
+
+#: Cohere model names this contract runs, mapped to the Hugging Face repository
+#: and the revision that was tested. A pinned revision means a later upload
+#: cannot change what a name runs.
+_COHERE_MODELS: dict[str, tuple[str, str]] = {
+    "cohere-transcribe-2.0": (
+        "CohereLabs/cohere-transcribe-2.0",
+        "48365bd792a8542f8a833ee468c261106a9dc80d",
+    ),
+    "cohere-transcribe-2.0-nano": (
+        "CohereLabs/cohere-transcribe-2.0-nano",
+        "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
+    ),
+}
+
+#: The 14 languages the model card lists. A literal, so a request is refused at
+#: construction without importing transformers.
+_COHERE_LANGUAGES: tuple[str, ...] = (
+    "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh",
+)
+
+#: Transcript styles the model supports: "verbatim" keeps fillers such as "um";
+#: "clean" removes them.
+COHERE_TRANSCRIPT_MODES: tuple[str, ...] = ("verbatim", "clean")
 
 
 def validate_engine(name: str) -> str:
@@ -141,6 +182,8 @@ def engine_model_names(name: str) -> tuple[str, ...]:
                 "openai-whisper is not installed. Install with: pip install \"textflowkit[whisper]\""
             ) from exc
         return tuple(whisper.available_models())
+    if canonical == "cohere":
+        return tuple(_COHERE_MODELS)
     return _FASTER_WHISPER_MODELS
 
 
@@ -196,7 +239,25 @@ def ensure_engine_available(name: str) -> str:
             import faster_whisper  # noqa: F401
         except ImportError as exc:
             raise RuntimeError(FASTER_WHISPER_MISSING) from exc
+    if canonical == "cohere" and not _cohere_code_present():
+        raise RuntimeError(COHERE_MISSING)
     return canonical
+
+
+def _cohere_code_present() -> bool:
+    """Whether torch and a transformers build with the Cohere model code exist.
+
+    ``find_spec`` on the submodule imports only the ``transformers`` package
+    itself, which loads its submodules lazily, so this does not import torch.
+    """
+    from importlib import util as importlib_util
+
+    try:
+        if importlib_util.find_spec("torch") is None:
+            return False
+        return importlib_util.find_spec("transformers.models.cohere_asr_v2") is not None
+    except (ImportError, ValueError):
+        return False
 
 
 def require_engine(name: str) -> str:
@@ -254,6 +315,13 @@ def validate_engine_options(
     string comparison, so this costs no engine import and no network.
     """
     canonical = validate_engine(name)
+    if canonical == "cohere":
+        if language is not None and str(language).lower() not in _COHERE_LANGUAGES:
+            raise ValueError(
+                f"Cohere Transcribe 2 does not support language '{language}'; "
+                f"choose from {', '.join(_COHERE_LANGUAGES)}"
+            )
+        return canonical
     if canonical != "whistle":
         return canonical
     if device is not None and str(device).lower() not in ("cpu", ""):
@@ -482,6 +550,226 @@ class FasterWhisperEngine:
         )
 
 
+#: Longest piece of audio sent to the Cohere model in one call. The processor
+#: splits a call into 35 s chunks and runs them as one batch, so an unbounded
+#: call on a 4-hour meeting would hold every chunk in memory at once.
+COHERE_WINDOW_SECONDS = 300.0
+#: A window ends at the quietest 100 ms inside the last part of the window, so a
+#: cut does not land inside a word.
+_COHERE_CUT_SEARCH_SECONDS = 15.0
+_COHERE_SAMPLE_RATE = 16000
+
+
+def _read_wav_16k_mono(audio_path: str | Path):
+    """16 kHz mono 16-bit WAV (what the pipeline's extract step writes) as float32."""
+    import wave
+
+    import numpy as np
+
+    with wave.open(str(audio_path), "rb") as wav:
+        if (
+            wav.getframerate() != _COHERE_SAMPLE_RATE
+            or wav.getnchannels() != 1
+            or wav.getsampwidth() != 2
+        ):
+            raise RuntimeError(
+                "the Cohere engine expects 16 kHz mono 16-bit WAV audio; got "
+                f"{wav.getframerate()} Hz, {wav.getnchannels()} channel(s), "
+                f"{wav.getsampwidth() * 8}-bit"
+            )
+        frames = wav.readframes(wav.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+
+
+def plan_cohere_windows(audio, *, window: float = COHERE_WINDOW_SECONDS,
+                        search: float = _COHERE_CUT_SEARCH_SECONDS,
+                        rate: int = _COHERE_SAMPLE_RATE) -> list[tuple[int, int]]:
+    """Split samples into ``(start, end)`` windows of at most ``window`` seconds.
+
+    Each cut is at the quietest 100 ms frame in the last ``search`` seconds of
+    the window, so a word is rarely split. Pure numpy; no model.
+    """
+    import numpy as np
+
+    total = len(audio)
+    size = int(window * rate)
+    frame = rate // 10
+    spans: list[tuple[int, int]] = []
+    start = 0
+    while total - start > size:
+        lo = start + size - int(search * rate)
+        hi = start + size
+        region = audio[lo:hi]
+        count = len(region) // frame
+        energy = (region[: count * frame].reshape(count, frame) ** 2).mean(axis=1)
+        cut = lo + int(np.argmin(energy)) * frame + frame // 2
+        spans.append((start, cut))
+        start = cut
+    spans.append((start, total))
+    return spans
+
+
+class CohereEngine:
+    """Cohere Transcribe 2 through Hugging Face transformers, opt-in.
+
+    Runs on the torch device the Whisper engine would pick (CUDA or ROCm when
+    torch sees one, else CPU), float32 on CPU and bfloat16 on a GPU. The model
+    gives word times and no speaker labels. No speed or accuracy claim is made
+    here.
+    """
+
+    name = "cohere-transcribe"
+
+    def __init__(
+        self,
+        model: str = "cohere-transcribe-2.0",
+        device: str | None = None,
+        transcript_mode: str | None = None,
+    ):
+        if model not in _COHERE_MODELS:
+            raise ValueError(
+                f"unknown model '{model}' for engine 'cohere'; "
+                f"choose from {', '.join(_COHERE_MODELS)}"
+            )
+        mode = transcript_mode or "verbatim"
+        if mode not in COHERE_TRANSCRIPT_MODES:
+            raise ValueError(
+                f"unknown transcript_mode '{mode}'; choose from {', '.join(COHERE_TRANSCRIPT_MODES)}"
+            )
+        self.model_name = model
+        self.repo_id, self.revision = _COHERE_MODELS[model]
+        self.device = _pick_device(device)
+        self.transcript_mode = mode
+        self._model: Any = None
+        self._processor: Any = None
+        self._lock = threading.RLock()
+
+    def _load(self):
+        with self._lock:
+            if self._model is None:
+                if not _cohere_code_present():
+                    raise RuntimeError(COHERE_MISSING)
+                import torch
+                from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+                from transformers.utils import logging as hf_logging
+
+                # The weight-loading progress bar would leak into the streams
+                # this shared core serves to the CLI, MCP and HTTP adapters.
+                hf_logging.disable_progress_bar()
+                dtype = torch.float32 if self.device == "cpu" else torch.bfloat16
+                try:
+                    processor = AutoProcessor.from_pretrained(self.repo_id, revision=self.revision)
+                    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+                        self.repo_id, revision=self.revision, dtype=dtype
+                    )
+                    model = model.to(self.device).eval()
+                except Exception as exc:  # upstream raises several types
+                    raise RuntimeError(
+                        f"Cohere Transcribe could not load model '{self.model_name}' on "
+                        f"device '{self.device}': {exc}"
+                    ) from exc
+                self._processor, self._model = processor, model
+            return self._processor, self._model
+
+    def _transcribe_window(self, processor, model, audio, language: str | None) -> list[WordTiming]:
+        import torch
+
+        inputs = processor.apply_transcription_request(
+            audio, language=language, transcript_mode=self.transcript_mode
+        ).to(model.device, dtype=model.dtype)
+        chunk_index = inputs["audio_chunk_index"]
+        with torch.inference_mode():
+            out = model.generate(**inputs, return_alignment_logits=True)
+        texts = processor.decode(out.sequences, skip_special_tokens=True, audio_chunk_index=chunk_index)
+        aligned = processor.align_word_timestamps(
+            texts, out.alignment_logits, inputs["attention_mask"],
+            language=language, audio_chunk_index=chunk_index,
+        )
+        result = aligned[0] if isinstance(aligned, list) else aligned
+        words: list[WordTiming] = []
+        for item in result.get("chunks") or []:
+            text = str(item.get("text", "")).strip()
+            stamp = item.get("timestamp")
+            if not text or not stamp or stamp[0] is None or stamp[1] is None:
+                continue
+            words.append(WordTiming(start=float(stamp[0]), end=float(stamp[1]), text=text))
+        return words
+
+    def transcribe(
+        self,
+        audio_path: str | Path,
+        *,
+        language: str | None = None,
+    ) -> Transcript:
+        audio = _read_wav_16k_mono(audio_path)
+        words: list[WordTiming] = []
+        with self._lock:
+            processor, model = self._load()
+            for start, end in plan_cohere_windows(audio):
+                if end - start < _COHERE_SAMPLE_RATE // 10:
+                    continue
+                offset = start / _COHERE_SAMPLE_RATE
+                for word in self._transcribe_window(processor, model, audio[start:end], language):
+                    words.append(
+                        WordTiming(start=word.start + offset, end=word.end + offset, text=word.text)
+                    )
+
+        return Transcript(
+            source=str(audio_path),
+            language=language,
+            segments=_segments_from_words(words),
+            duration=None,  # Speech spans are not the length of the source audio.
+            engine=self.name,
+            metadata={
+                "model": self.model_name,
+                "revision": self.revision,
+                "device": self.device,
+                "transcript_mode": self.transcript_mode,
+            },
+        )
+
+
+#: A new segment starts after a pause this long, after sentence-ending
+#: punctuation once a segment is long enough, or at the length cap.
+_SEGMENT_GAP_SECONDS = 1.0
+_SEGMENT_SOFT_SECONDS = 6.0
+_SEGMENT_MAX_SECONDS = 12.0
+
+
+def _segments_from_words(words: list[WordTiming]) -> list[Segment]:
+    """Group timed words into caption-sized segments."""
+    segments: list[Segment] = []
+    current: list[WordTiming] = []
+
+    def flush() -> None:
+        if current:
+            segments.append(
+                Segment(
+                    start=current[0].start,
+                    end=current[-1].end,
+                    text=" ".join(w.text for w in current),
+                    speaker=None,
+                    words=list(current),
+                )
+            )
+            current.clear()
+
+    for word in words:
+        if current:
+            gap = word.start - current[-1].end
+            length = word.end - current[0].start
+            sentence_end = current[-1].text.endswith((".", "?", "!"))
+            if (
+                gap >= _SEGMENT_GAP_SECONDS
+                or length > _SEGMENT_MAX_SECONDS
+                or (sentence_end and current[-1].end - current[0].start >= _SEGMENT_SOFT_SECONDS)
+            ):
+                flush()
+        current.append(word)
+    flush()
+    return segments
+
+
 _ENGINE_CACHE_LOCK = threading.Lock()
 
 
@@ -495,6 +783,11 @@ def _cached_faster_whisper(
     model: str, device: str | None, compute_type: str | None
 ) -> FasterWhisperEngine:
     return FasterWhisperEngine(model=model, device=device, compute_type=compute_type)
+
+
+@lru_cache(maxsize=4)
+def _cached_cohere(model: str, device: str | None, transcript_mode: str | None) -> CohereEngine:
+    return CohereEngine(model=model, device=device, transcript_mode=transcript_mode)
 
 
 @lru_cache(maxsize=8)
@@ -540,6 +833,14 @@ def get_engine(name: str = DEFAULT_ENGINE, **kwargs: Any) -> Engine:
             raise TypeError(f"unknown Whisper options: {', '.join(kwargs)}")
         with _ENGINE_CACHE_LOCK:
             return _cached_whisper(model, device, fp16)
+    if canonical == "cohere":
+        model = kwargs.pop("model", None) or engine_default_model("cohere")
+        device = kwargs.pop("device", None)
+        transcript_mode = kwargs.pop("transcript_mode", None)
+        if kwargs:
+            raise TypeError(f"unknown Cohere options: {', '.join(kwargs)}")
+        with _ENGINE_CACHE_LOCK:
+            return _cached_cohere(model, device, transcript_mode)
     model = kwargs.pop("model", None) or engine_default_model("faster-whisper")
     device = kwargs.pop("device", None)
     compute_type = kwargs.pop("compute_type", None)
