@@ -1,6 +1,27 @@
 # Release verification checklist
 
-## v0.1.19 audit-remediation release
+## v0.1.20 optional Cohere Transcribe 2 engine release
+
+Core 0.1.20; fonts remain 0.1.6 unchanged. Adds the opt-in `cohere` engine (Cohere Transcribe 2 through Hugging Face `transformers`, pinned model revisions, `cohere` extra not in `all`) and moves the Windows installer build's pinned FFmpeg download to a byte-identical mirror release with unchanged size and SHA-256. Whistle remains the default and the no-telemetry policy is unchanged. The installer does not bundle the Cohere stack. See [the documentation preparation note](verification/documentation-surfaces-20261209.md) for this unit's checks.
+
+Run the affected release checks from the candidate root, with `LOCALAPPDATA`, temp and pytest basetemp isolated outside the repository:
+
+```powershell
+python scripts/verify_release_versions.py --tag v0.1.20
+python scripts/verify_readme_release.py --version v0.1.20
+python -m pytest -p no:cacheprovider --basetemp "C:\path\outside-checkout\pytest-v020" tests/test_release_surfaces.py tests/test_verify_release_versions.py tests/test_readme_release_guard.py tests/test_release_manifest.py tests/test_publish_manifest_wiring.py tests/test_readme_layout.py tests/test_engine_cohere.py tests/test_windows_payload.py
+python -m ruff check .
+```
+
+### Required delivery and Windows acceptance
+
+- Require green PR CI and exact merged-main CI before tagging v0.1.20. Publish the exact tagged core artifacts, verify uploaded hashes/versions and reuse the unchanged published fonts 0.1.6 bytes under the existing drift guard.
+- Build `TextFlowKit-0.1.20-windows-x64-setup.exe` after core publication from the immutable v0.1.20 tag and exact published wheel. The FFmpeg archive comes from the `mirror-ffmpeg-n9.0.2-27-g7e93014c5b` release and must match the pinned size and SHA-256. Validate the complete staged payload; keep original v0.1.13 dependency-source/notice snapshot filenames and hashes. Sign the EXE before writing checksums. Publish the signed EXE, payload manifest, `WINDOWS-SHA256SUMS`, actual `WINDOWS-README.md` receipt and matching sources/notices together only after acceptance.
+- Exercise actual isolated EXE installation: one current core distribution/version, fonts 0.1.6 unchanged, native Whistle timed-speech selftest, privacy guards and browser workspace launch with version 0.1.20. Check that the installed workspace lists the `cohere` engine as an optional extra that is not installed.
+- Clean-install the published core with the `cohere` extra and run the Cohere Nano selftest; clean-install `textflowkit[export,mcp,http]` and run `doctor`, `selftest` and an actual PDF export.
+- Verify the deployed website and its v0.1.20 links after publication; recheck RUM/NEL-disabled settings and response headers. Historical v0.1.19 acceptance does not establish these results.
+
+## Historical v0.1.19 audit-remediation release
 
 Core 0.1.19; fonts remain 0.1.6 unchanged. Whistle remains the default and the no-telemetry policy is unchanged. Repairs cover checkpoint recognition identity, complete Ollama translation envelopes, browser recovery/races/URL validation, import-free optional-package reporting in `doctor`, isolated native mutex tests and stale installed core metadata cleanup.
 

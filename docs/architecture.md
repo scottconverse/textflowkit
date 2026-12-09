@@ -1,6 +1,6 @@
-# Architecture and job lifecycle — v0.1.19
+# Architecture and job lifecycle — v0.1.20
 
-v0.1.19 packages the checkpoint, translation, browser-recovery and Windows metadata fixes. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.19).
+v0.1.20 adds the optional Cohere Transcribe 2 engine and a byte-identical FFmpeg download mirror for the Windows installer build. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20).
 
 This guide describes how textflowkit is put together and how a job moves through
 it. It is orientation for maintainers and integrators; it is not a deployment
@@ -28,9 +28,9 @@ a streamed upload, and a capability endpoint. It **ships in the core package as
 of v0.1.10** and adds no new dependency beyond the `http` extra. It is a local
 app: the published website is static documentation and never runs the pipeline.
 
-### Windows desktop installer (v0.1.19)
+### Windows desktop installer (v0.1.20)
 
-The Windows x86_64 installer provisions this same browser door without adding a second pipeline or hosted service. The v0.1.19 installer must be built from its immutable tag and exact published core wheel after tagged core publication, and its matching FFmpeg source and notice bundles must be distributed through the [v0.1.19 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.19). The bundle contains private embeddable CPython, the existing UI and HTTP, export, and streaming dependencies, the pinned Whistle model and runtime, and ffmpeg, ffprobe, and Node. Per-user setup creates a Start Menu entry and offers an optional desktop shortcut. Launching it starts the loopback server and opens the browser at localhost. Normal use needs no administrator rights or global PATH changes; there is no automatic update mechanism.
+The Windows x86_64 installer provisions this same browser door without adding a second pipeline or hosted service. The v0.1.20 installer must be built from its immutable tag and exact published core wheel after tagged core publication, and its matching FFmpeg source and notice bundles must be distributed through the [v0.1.20 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20). The bundle contains private embeddable CPython, the existing UI and HTTP, export, and streaming dependencies, the pinned Whistle model and runtime, and ffmpeg, ffprobe, and Node. Per-user setup creates a Start Menu entry and offers an optional desktop shortcut. Launching it starts the loopback server and opens the browser at localhost. Normal use needs no administrator rights or global PATH changes; there is no automatic update mechanism.
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ The prebundled Whistle assets and media binaries mean local file jobs need no
 first-use asset download; URL media still needs network access. The default
 Whistle engine supports only these seven advertised languages: `en`, `de`, `fr`,
 `es`, `it`, `nl`, and `pl`. The installer does
-not bundle optional `openai-whisper` or diarization dependencies; those documented
+not bundle optional `openai-whisper`, Cohere Transcribe 2 or diarization dependencies; those documented
 features remain available to Python package users who install and configure them
 separately. Streaming dependencies are bundled, but streaming remains opt-in, and
 physical browser microphone capture has not been verified.
@@ -58,9 +58,9 @@ rather than force-kill it. Stop server drains active jobs, so cancel one first i
 it should not finish. The installer bundle includes third-party license
 and notice files, including FFmpeg's LGPL notices and corresponding-source
 information. The unchanged dependency source/notice snapshots retain their original
-v0.1.13 filenames and hashes for v0.1.19. The v0.1.19 EXE must pass actual isolated
+v0.1.13 filenames and hashes for v0.1.20. The v0.1.20 EXE must pass actual isolated
 installation, version readback, native Whistle speech selftest and UI launch before
-Windows publication. Full-width comparison, Back/Escape navigation and labeled narrow-screen stacking must also pass installed acceptance. Record actual results in the release [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md); [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS) identifies the built assets.
+Windows publication. Full-width comparison, Back/Escape navigation and labeled narrow-screen stacking must also pass installed acceptance. Record actual results in the release [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md); [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) identifies the built assets.
 The installer is unsigned, so Windows may show
 a SmartScreen warning. The Python package remains the supported
 developer and integration path, and Docker remains a separate operator option.
@@ -538,7 +538,7 @@ three chunks at 2026-10-16 17:39:52 UTC, with four changed segments. The canonic
 SQLite JSON/source and segment IDs/timestamps matched, and the browser comparison
 and TXT save were verified. This confirms the local persistence/export path for
 that run only, not correction accuracy; human audio review remains required.
-The optional UI-only cleanup is included in v0.1.19 (introduced in v0.1.12); models are not bundled.
+The optional UI-only cleanup is included in v0.1.20 (introduced in v0.1.12); models are not bundled.
 
 ### Proofreading uncertainty flow (introduced in v0.1.17)
 

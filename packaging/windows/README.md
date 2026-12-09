@@ -1,13 +1,13 @@
-# Native Windows installer (v0.1.19)
+# Native Windows installer (v0.1.20)
 
 This packages the existing local browser interface. End users run the setup EXE;
 they do not install Python, ffmpeg, Node, WSL or Docker. Start Menu / optional
 desktop shortcuts run a private pythonw.exe and open the loopback-only workspace.
 The installer does not replace or register a global Python or modify global PATH.
 
-## v0.1.19 build and acceptance
+## v0.1.20 build and acceptance
 
-Build from immutable tag v0.1.19 and the exact published core wheel after core publication. Require installation/upgrade metadata cleanup, installed version/native speech/privacy/browser checks, data-preservation and owner-app acceptance before recording their results. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.19). Follow the [v0.1.19 checklist](../../docs/release-checklist.md#v0119-audit-remediation-release); source tests and the historical v0.1.18 receipt below do not prove these outcomes. Fonts remain 0.1.6; unchanged dependency-source/notice snapshots retain their v0.1.13 names and hashes. Preserve saved jobs/transcripts, backups and output hashes.
+Build from immutable tag v0.1.20 and the exact published core wheel after core publication. Require installation/upgrade metadata cleanup, installed version/native speech/privacy/browser checks, data-preservation and owner-app acceptance before recording their results. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20). Follow the [v0.1.20 checklist](../../docs/release-checklist.md#v0120-optional-cohere-transcribe-2-engine-release); source tests and the historical v0.1.19 receipt below do not prove these outcomes. Fonts remain 0.1.6; unchanged dependency-source/notice snapshots retain their v0.1.13 names and hashes. Preserve saved jobs/transcripts, backups and output hashes.
 
 ## Build prerequisites
 
@@ -33,8 +33,11 @@ python scripts/build_windows_installer.py --payload-dir "$build\payload" --out-d
 `--wheel-dir` can supply a locally built TextFlowKit wheel. `--dependency-wheels`
 can supply the dependency wheelhouse without using an index. The builder uses
 only binary dependencies, a private target directory, and the HTTP/export/
-streaming extras; Torch, Whisper and pyannote are not included. Runtime assets
-are size/SHA-256 checked against assets.lock.json before extraction. The manifest
+streaming extras; Torch, Whisper, Cohere/transformers and pyannote are not included. Runtime assets
+are size/SHA-256 checked against assets.lock.json before extraction. The pinned
+FFmpeg archive downloads from this repository's
+`mirror-ffmpeg-n9.0.2-27-g7e93014c5b` release, a byte-identical copy of the
+upstream build that was removed upstream; its size and SHA-256 are unchanged. The manifest
 records dependency versions, asset provenance and the complete payload hashes.
 The installer compiler wrapper validates that manifest before compiling.
 
@@ -52,7 +55,7 @@ The installer compiler wrapper validates that manifest before compiling.
 - The installer recipe removes core `textflowkit-*.dist-info` directories before
   copying the new payload, so upgrades leave one current core distribution.
   Fonts metadata, other dependencies, models and user data are outside this cleanup.
-  This source fix does not change the already published v0.1.18 executable.
+  Published installers from v0.1.19 onward include this cleanup.
 - No background update service, startup-at-login task, public HTTP listener, or
   Docker service is installed.
 
@@ -69,24 +72,22 @@ its native Whistle selftest and a real 30-second transcription. The unchanged
 installer bootstrap/upgrade behavior retains its earlier acceptance evidence;
 the current build has not been installed over the owner's running application.
 
-## Published v0.1.18 installer acceptance
+## Published v0.1.19 installer acceptance
 
-`TextFlowKit-0.1.18-windows-x64-setup.exe` was built from immutable tag v0.1.18,
-commit `d2bbcfcf77d07f7254a6b2f0f4790d67a5857bd5`, and the exact published core
-wheel. The publication [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.18/WINDOWS-README.md)
+`TextFlowKit-0.1.19-windows-x64-setup.exe` was built from immutable tag v0.1.19,
+commit `4c57e6ec95a9184f0e26c8e6c9ace238036b1409`, and the exact published core
+wheel. The publication [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md)
 records actual EXE installation into an isolated directory, installed version
-0.1.18, native Whistle timed-speech selftest, privacy guards and browser workspace
-launch (HTTP 200 and version 0.1.18). It records no owner binary upgrade for that
-release at publication time; it does not attest to a later owner upgrade or
-metadata repair. It does not enumerate installed comparison/navigation checks,
-so those are not claimed here as newly verified.
+0.1.19, native Whistle timed-speech selftest, privacy guards, browser workspace
+launch (HTTP 200 and version 0.1.19) and installed browser comparison/navigation
+checks at 1280px and 336px. It does not attest to v0.1.20 or a later owner upgrade.
 
-The installer, payload manifest, [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.18/WINDOWS-SHA256SUMS)
+The installer, payload manifest, [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS)
 and matching unchanged source/notice assets accompany the
-[v0.1.18 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.18).
+[v0.1.19 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.19).
 Fonts remain 0.1.6; unchanged dependency source/notice snapshots retain their
 original v0.1.13 filenames and hashes. The publication receipt and asset hashes
-remain historical evidence; this documentation and recipe fix does not replace them.
+remain historical evidence; this documentation does not replace them.
 
 ## Historical v0.1.16 installer acceptance
 
@@ -116,4 +117,4 @@ a generic upstream homepage alone is not a complete source offer. Public release
 links and version numbers must be updated only when that release is authorized.
 
 The original Python package, CLI, MCP and HTTP entry points remain supported.
-This installer does not bundle the optional Whisper or diarization stacks.
+This installer does not bundle the optional Whisper, Cohere Transcribe 2 or diarization stacks.
