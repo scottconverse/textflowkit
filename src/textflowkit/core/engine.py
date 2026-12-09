@@ -22,10 +22,9 @@ something else.
 
 `cohere` (Cohere Transcribe 2, Apache 2.0) is an opt-in fourth engine on the
 torch stack, through Hugging Face `transformers`. It returns word times. It has
-no speaker labels, no streaming and no custom vocabulary. Its `transformers`
-support is only on git main at the time of writing, so the extra cannot pin a
-release that has it; the engine checks for the model code and names the install
-line when it is missing.
+no speaker labels, no streaming and no custom vocabulary. It needs
+`transformers` 5.27.0 or later; the engine checks for the model code and names
+the install line when it is missing.
 """
 
 from __future__ import annotations
@@ -86,10 +85,9 @@ FASTER_WHISPER_MISSING = (
 )
 
 COHERE_MISSING = (
-    "The Cohere Transcribe 2 engine needs the cohere extra and a transformers "
-    "build that includes the model. Install with: pip install \"textflowkit[cohere]\" "
-    "and then pip install \"transformers @ git+https://github.com/huggingface/transformers\" "
-    "until a transformers release includes it. The default engine (Whistle) needs no extra."
+    "The Cohere Transcribe 2 engine needs torch, torchaudio and transformers 5.27.0 or later. "
+    "It is an optional extra: install it with 'pip install \"textflowkit[cohere]\"'. "
+    "The default engine (Whistle) needs no extra."
 )
 
 #: Cohere model names this contract runs, mapped to the Hugging Face repository
@@ -245,7 +243,7 @@ def ensure_engine_available(name: str) -> str:
 
 
 def _cohere_code_present() -> bool:
-    """Whether torch and a transformers build with the Cohere model code exist.
+    """Whether torch, torchaudio and a transformers build with the Cohere model code exist.
 
     ``find_spec`` on the submodule imports only the ``transformers`` package
     itself, which loads its submodules lazily, so this does not import torch.
@@ -253,7 +251,7 @@ def _cohere_code_present() -> bool:
     from importlib import util as importlib_util
 
     try:
-        if importlib_util.find_spec("torch") is None:
+        if importlib_util.find_spec("torch") is None or importlib_util.find_spec("torchaudio") is None:
             return False
         return importlib_util.find_spec("transformers.models.cohere_asr_v2") is not None
     except (ImportError, ValueError):
@@ -551,8 +549,9 @@ class FasterWhisperEngine:
 
 
 #: Longest piece of audio sent to the Cohere model in one call. The processor
-#: splits a call into 35 s chunks and runs them as one batch, so an unbounded
-#: call on a 4-hour meeting would hold every chunk in memory at once.
+#: splits a call into 35 s chunks and runs them as one batch, so one call on a
+#: 4-hour meeting would run every chunk's inference at once. The decoded WAV
+#: itself is still read into memory whole.
 COHERE_WINDOW_SECONDS = 300.0
 #: A window ends at the quietest 100 ms inside the last part of the window, so a
 #: cut does not land inside a word.
@@ -657,10 +656,15 @@ class CohereEngine:
                 # this shared core serves to the CLI, MCP and HTTP adapters.
                 hf_logging.disable_progress_bar()
                 dtype = torch.float32 if self.device == "cpu" else torch.bfloat16
+                # TEXTFLOWKIT_OFFLINE means no downloads: use the local Hugging
+                # Face cache only, and fail if the pinned revision is not in it.
+                from textflowkit.core.whistle_assets import _offline
+
+                source = {"revision": self.revision, "local_files_only": _offline()}
                 try:
-                    processor = AutoProcessor.from_pretrained(self.repo_id, revision=self.revision)
+                    processor = AutoProcessor.from_pretrained(self.repo_id, **source)
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
-                        self.repo_id, revision=self.revision, dtype=dtype
+                        self.repo_id, dtype=dtype, **source
                     )
                     model = model.to(self.device).eval()
                 except Exception as exc:  # upstream raises several types

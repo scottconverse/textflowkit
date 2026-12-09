@@ -123,8 +123,8 @@ def test_a_missing_model_code_is_a_refusal_with_the_install_line(monkeypatch):
         engine_mod.ensure_engine_available("cohere")
     assert str(exc.value) == COHERE_MISSING
     assert '"textflowkit[cohere]"' in COHERE_MISSING
-    assert "git+https://github.com/huggingface/transformers" in COHERE_MISSING
-    with pytest.raises(ValueError, match="cohere extra"):
+    assert "5.27.0" in COHERE_MISSING
+    with pytest.raises(ValueError, match=r"textflowkit\[cohere\]"):
         engine_mod.require_engine("cohere")
 
 
@@ -220,3 +220,28 @@ def test_capabilities_list_the_cohere_engine_and_extra():
     assert "cohere" in caps["engines"]
     assert caps["engine_models"]["cohere"] == ["cohere-transcribe-2.0", "cohere-transcribe-2.0-nano"]
     assert any(e["name"] == "cohere" and e["extra"] == "cohere" for e in caps["extras"])
+
+
+@pytest.mark.parametrize("offline", ["1", ""])
+def test_the_offline_switch_means_local_cache_only(monkeypatch, offline):
+    seen: list[dict] = []
+
+    class _Loader:
+        @staticmethod
+        def from_pretrained(repo, **kwargs):
+            seen.append({"repo": repo, **kwargs})
+            return SimpleNamespace(to=lambda device: SimpleNamespace(eval=lambda: "model"))
+
+    hf_logging = SimpleNamespace(disable_progress_bar=lambda: None)
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(float32="f32", bfloat16="bf16"))
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
+        AutoProcessor=_Loader, AutoModelForSpeechSeq2Seq=_Loader))
+    monkeypatch.setitem(sys.modules, "transformers.utils", SimpleNamespace(logging=hf_logging))
+    monkeypatch.setattr(engine_mod, "_cohere_code_present", lambda: True)
+    monkeypatch.setenv("TEXTFLOWKIT_OFFLINE", offline)
+    eng = CohereEngine(device="cpu")
+    _, model = eng._load()
+    assert model == "model"
+    assert [x["local_files_only"] for x in seen] == [offline == "1"] * 2
+    assert all(x["revision"] == eng.revision for x in seen)
+    assert seen[1]["dtype"] == "f32"

@@ -492,15 +492,12 @@ transcript and needs no engine.
 
 ```bash
 python -m pip install "textflowkit[cohere]"
-python -m pip install "transformers @ git+https://github.com/huggingface/transformers"
 textflowkit transcribe meeting.mp4 --engine cohere
 ```
 
-The second line is needed for now. The model code is on `transformers` git main
-and in no release yet (5.27.0 does not have it). A package on PyPI cannot depend
-on a git URL, so the extra installs the released stack, and the engine refuses to
-run, with this install line, until the model code is present. When a release
-has it, the second line is no longer needed.
+The extra installs torch, torchaudio and `transformers` 5.27.0 or later (the first release
+with the model code). Without them the engine is refused before any work, with
+this install line.
 
 - Models: `cohere-transcribe-2.0` (default, 2B parameters, a 4.3 GB download on
   first use) and `cohere-transcribe-2.0-nano` (450M). Each name is pinned to a
@@ -510,17 +507,22 @@ has it, the second line is no longer needed.
   the language but does not report it, so the transcript's language is empty.
   Pass `--language` for short clips.
 - Device: the one torch picks (CUDA or ROCm when torch sees a GPU, else CPU).
-  float32 on CPU, bfloat16 on a GPU.
-- Word times: yes. Speaker labels: no (use `--diarize`). Streaming: no. Custom
-  vocabulary: no.
+  float32 on CPU, bfloat16 on a GPU. Only CPU has been run here; GPU and ROCm
+  are not measured.
+- Word times: yes. Speaker labels: no (`--diarize` with this engine is not
+  measured here). Streaming: no. Custom vocabulary: no.
 - Transcript style: `verbatim` (default) keeps fillers such as "um". The Python
   API also takes `get_engine("cohere", transcript_mode="clean")`, which removes
   them; the command line, MCP and HTTP surfaces use the default.
 - Long audio is sent to the model in pieces of at most 5 minutes, each cut at a
-  quiet moment, so memory stays bounded on a long meeting.
-- The same ROCm advice as for faster-whisper applies: installing this extra
-  resolves torch, so on an existing ROCm build install with `--no-deps` and add
-  `transformers` yourself.
+  quiet moment, so the model never works on a whole long meeting at once. The
+  decoded audio is still read into memory whole.
+- Weights download from Hugging Face on first use. With `TEXTFLOWKIT_OFFLINE=1`
+  the engine uses the local Hugging Face cache only and fails if the pinned
+  revision is not there.
+- Installing this extra resolves torch. If you already have a ROCm torch build,
+  the faster-whisper advice above applies; a Cohere install alongside a ROCm
+  build has not been measured here.
 
 No speed or accuracy claim is made here; measure on your own machine.
 

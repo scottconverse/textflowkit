@@ -144,7 +144,7 @@ on AMD, CUDA on NVIDIA, CPU otherwise.
 and `--engine faster-whisper` is an opt-in CPU/Mac engine; it needs
 `pip install "textflowkit[faster-whisper]"` and is not a ROCm replacement.
 `--engine cohere` is the opt-in Cohere Transcribe 2 engine on the torch stack; it
-needs the `cohere` extra and, for now, `transformers` from git main (see the
+needs `pip install "textflowkit[cohere]"` (see the
 [install notes](install.md#optional-engine-cohere-transcribe-2)). The
 `whisper` extra (`pip install "textflowkit[whisper]"`) is required for the
 openai-whisper engine. The same choice is available as `engine` on the MCP tools

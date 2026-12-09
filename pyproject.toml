@@ -62,12 +62,11 @@ whisper = ["openai-whisper>=20240930"]
 # native Windows CPU); releases below it are not claimed compatible.
 faster-whisper = ["faster-whisper>=1.2.1,<2"]
 # Opt-in Cohere Transcribe 2 engine (Apache 2.0) on the torch stack. Not part of
-# `all`, for the same reasons as faster-whisper. Its model code is on
-# transformers git main and in no release yet (5.27.0 lacks it), and a package
-# on PyPI cannot depend on a git URL, so this extra installs the released
-# stack and the engine refuses to run until the model code is present; the
-# error names the git install line. See docs/install.md.
-cohere = ["torch>=2.4", "transformers>=5.27"]
+# `all`, for the same reasons as faster-whisper. transformers 5.27.0 is the
+# first release with the model code, and the release verified end to end here
+# (CPU, native Windows). See docs/install.md.
+# torchaudio is needed for the word times (align_word_timestamps).
+cohere = ["torch>=2.4", "torchaudio>=2.4", "transformers>=5.27"]
 export = ["python-docx>=1.1", "reportlab>=4.0", "textflowkit-fonts>=0.1.5,<0.2"]
 all = ["textflowkit[mcp,http,streaming,diarize,export,whisper]"]
 

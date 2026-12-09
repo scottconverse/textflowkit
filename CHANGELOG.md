@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add the opt-in `cohere` engine: Cohere Transcribe 2 (Apache 2.0) through Hugging Face `transformers`, with word times, models `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano` pinned to tested revisions, 14 languages, and a `verbatim`/`clean` transcript style in the Python API. New `cohere` extra, not part of `all`. Its model code needs `transformers` from git main until a release includes it; the engine refuses with that install line otherwise. Whistle remains the default.
+- Add the opt-in `cohere` engine: Cohere Transcribe 2 (Apache 2.0) through Hugging Face `transformers`, with word times, models `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano` pinned to tested revisions, 14 languages, and a `verbatim`/`clean` transcript style in the Python API. New `cohere` extra (torch, torchaudio, transformers 5.27.0 or later), not part of `all`; without it the engine is refused with the install line. `TEXTFLOWKIT_OFFLINE` makes it use the local Hugging Face cache only. Whistle remains the default.
 
 ## v0.1.19 — 2026-10-21
 
