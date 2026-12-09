@@ -18,7 +18,7 @@
     },
     "ffmpeg": {
       "filename": "ffmpeg-n9.0.2-27-g7e93014c5b-win64-lgpl-shared-9.0.zip",
-      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-14-13-03/ffmpeg-n9.0.2-27-g7e93014c5b-win64-lgpl-shared-9.0.zip",
+      "url": "https://github.com/scottconverse/textflowkit/releases/download/mirror-ffmpeg-n9.0.2-27-g7e93014c5b/ffmpeg-n9.0.2-27-g7e93014c5b-win64-lgpl-shared-9.0.zip",
       "sha256": "75943dd3bb603e49ffe01360ac683e2f17d13c0c4193d68cbd1d11448fa32891",
       "size": 77230784
     },
