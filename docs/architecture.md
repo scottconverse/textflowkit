@@ -61,8 +61,7 @@ information. The unchanged dependency source/notice snapshots retain their origi
 v0.1.13 filenames and hashes for v0.1.20. The v0.1.20 EXE must pass actual isolated
 installation, version readback, native Whistle speech selftest and UI launch before
 Windows publication. Full-width comparison, Back/Escape navigation and labeled narrow-screen stacking must also pass installed acceptance. Record actual results in the release [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md); [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) identifies the built assets.
-The installer is unsigned, so Windows may show
-a SmartScreen warning. The Python package remains the supported
+Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation. The Python package remains the supported
 developer and integration path, and Docker remains a separate operator option.
 
 Live streaming added in v0.1.11 is an optional **Windows x86_64 only** path:

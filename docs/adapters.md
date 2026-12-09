@@ -61,8 +61,7 @@ remain available to Python package users who install and configure the required
 dependencies separately. Streaming dependencies are bundled, but streaming
 remains opt-in, and physical browser microphone capture has not been verified.
 The installer bundle includes third-party license and notice files,
-including FFmpeg's LGPL notices and corresponding-source information. Matching dependency source snapshots and their checksums accompany this release. The installer is unsigned, so Windows may show a SmartScreen
-warning.
+including FFmpeg's LGPL notices and corresponding-source information. Matching dependency source snapshots and their checksums accompany this release. Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation.
 
 ```mermaid
 flowchart LR

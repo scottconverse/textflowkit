@@ -6,6 +6,7 @@ Core 0.1.20; optional fonts 0.1.6 unchanged. For actual installer acceptance, im
 
 - Add the opt-in `cohere` engine: Cohere Transcribe 2 (Apache 2.0) through Hugging Face `transformers`, with word times, models `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano` pinned to tested revisions, 14 languages, and a `verbatim`/`clean` transcript style in the Python API. New `cohere` extra (torch, torchaudio, transformers 5.27.0 or later), not part of `all`; without it the engine is refused with the install line. `TEXTFLOWKIT_OFFLINE` makes it use the local Hugging Face cache only. Whistle remains the default.
 - Download the Windows installer build's pinned FFmpeg (n9.0.2-27-g7e93014c5b, LGPL shared) from a byte-identical mirror release in this repository after the upstream build was removed. Size, SHA-256, bundled bytes, notices and the v0.1.13 corresponding-source snapshot are unchanged. The Cohere engine and its torch/transformers stack are not bundled in the installer.
+- Sign the Windows installer with Authenticode (publisher Scott Converse) before its checksums are written; earlier installers were unsigned.
 - Align current documentation and site surfaces with v0.1.20 while retaining the historical v0.1.19 installer receipt.
 
 ## v0.1.19 — 2026-10-21

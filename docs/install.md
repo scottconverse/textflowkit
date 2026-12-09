@@ -49,8 +49,7 @@ Streaming dependencies are bundled, but streaming remains opt-in through
 `TEXTFLOWKIT_STREAMING=1`; physical browser microphone capture has not been
 verified. The installer bundle includes third-party license and notice
 files, including FFmpeg's LGPL notices and corresponding-source information.
-Matching dependency source snapshots and their checksums accompany this release. The installer is unsigned, so Windows may show a
-SmartScreen warning.
+Matching dependency source snapshots and their checksums accompany this release. Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation.
 
 **Historical v0.1.19 publication receipt.** The published v0.1.19 Windows installer was built from immutable tag v0.1.19 (commit `4c57e6e`) and the exact published core wheel. The publication receipt records actual EXE installation in an isolated directory, installed version 0.1.19, native Whistle timed-speech selftest, privacy guards, browser workspace launch (HTTP 200 and version 0.1.19) and installed browser comparison/navigation checks. That receipt describes acceptance at publication time; it does not attest to v0.1.20 or a later owner upgrade. Unchanged dependency source/notice snapshots retain their original v0.1.13 filenames and hashes. See the release [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-README.md) and [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.19/WINDOWS-SHA256SUMS) for the publication receipt and checksums.
 

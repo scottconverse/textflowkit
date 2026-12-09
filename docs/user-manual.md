@@ -59,8 +59,7 @@ rather than force-kill it; Stop server drains active jobs, so cancel a job first
 if it should not finish.
 
 The installer bundle includes third-party license and notice files,
-including FFmpeg's LGPL notices and corresponding-source information. Matching dependency source snapshots and their checksums must accompany the release. The installer is unsigned, so Windows may show a SmartScreen
-warning. See the [install notes](install.md#windows-desktop-installer-v0120)
+including FFmpeg's LGPL notices and corresponding-source information. Matching dependency source snapshots and their checksums must accompany the release. Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation. See the [install notes](install.md#windows-desktop-installer-v0120)
 for its scope and status.
 
 ```mermaid

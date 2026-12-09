@@ -106,8 +106,7 @@ identify dependency snapshots, not the application version; do not relabel them.
 ## Distribution requirements
 
 Public EXE distribution requires the matching source assets and notices below.
-The installer is unsigned;
-Windows may show a SmartScreen warning. Do not tell users to disable protections.
+Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation. Do not tell users to disable protections.
 
 Review THIRD-PARTY-NOTICES.txt and the exact source-materials.json provenance.
 The LGPL ffmpeg shared build must be accompanied by its required license texts

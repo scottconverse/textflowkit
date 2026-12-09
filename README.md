@@ -214,8 +214,7 @@ installer will block while it is running rather than force-killing active jobs.
 Cancel a job first if it should not drain to completion. The bundle also
 includes third-party license and notice files, including FFmpeg's LGPL notices
 and corresponding-source information. Check exact notices and source-distribution
-details in the matching source bundles distributed with this release. The installer is
-unsigned, so Windows may show a SmartScreen warning. See the [installer
+details in the matching source bundles distributed with this release. Starting with v0.1.20, the installer is Authenticode-signed by Scott Converse; Windows SmartScreen may still show a warning while a new release builds reputation. See the [installer
 notes](https://github.com/scottconverse/textflowkit/blob/main/docs/install.md#windows-desktop-installer-v0120).
 
 ## Python API
