@@ -142,7 +142,7 @@ targeting an existing entry and fails with `patch: entry "<id>" not found`.
 ## MCP (for AI harnesses)
 
 ```bash
-python -m pip install 'textflowkit[mcp]'
+python -m pip install "textflowkit[mcp] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-mcp                      # stdio (default)
 textflowkit-mcp --transport http --host 127.0.0.1 --port 8766
 ```
@@ -235,7 +235,7 @@ OpenCode (`opencode.json`):
 ## HTTP (for software products and web frontends)
 
 ```bash
-python -m pip install 'textflowkit[http]'
+python -m pip install "textflowkit[http] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-http --host 127.0.0.1 --port 8767
 ```
 
@@ -262,9 +262,9 @@ which takes one shared set for every source).
 `engine` defaults to `whistle` (a CPU-only native CLI needing no torch).
 `engine: "whisper"`
 selects openai-whisper on the torch stack — ROCm on AMD, CUDA on NVIDIA, CPU
-otherwise — and needs `pip install "textflowkit[whisper]"`; `engine:
+otherwise — and needs `pip install "textflowkit[whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`; `engine:
 "faster-whisper"` is the opt-in CTranslate2 engine for CPU and Apple Silicon that
-needs `pip install "textflowkit[faster-whisper]"`; `engine: "cohere"` is the
+needs `pip install "textflowkit[faster-whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`; `engine: "cohere"` is the
 opt-in Cohere Transcribe 2 engine that needs the `cohere` extra (see
 [install notes](install.md#optional-engine-cohere-transcribe-2)). An unknown engine name, an
 unsupported language or non-CPU device for Whistle, or a missing extra is refused
@@ -577,7 +577,7 @@ exist and a connection is refused before any session is allocated - and it needs
 `streaming` extra (`websockets`).
 
 ```powershell
-python -m pip install "textflowkit[streaming]==0.1.20"
+python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 # Native Windows PowerShell:
 $env:TEXTFLOWKIT_API_TOKEN="choose-a-long-random-token"
 $env:TEXTFLOWKIT_STREAMING="1"
@@ -617,7 +617,7 @@ supplies FastAPI and uvicorn, and adds no new dependency). It has no public site
 of its own: it is a local app, not a hosted service.
 
 ```bash
-python -m pip install 'textflowkit[http,export]==0.1.20'
+python -m pip install "textflowkit[http,export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-ui                 # serve on 127.0.0.1 and open a browser
 textflowkit-ui --no-browser --port 8901
 ```
@@ -760,7 +760,7 @@ Binary formats cannot be returned inline, and asking for one that way returns a
 clear message rather than failing deeper down.
 
 ```bash
-python -m pip install 'textflowkit[export]'  # python-docx + reportlab
+python -m pip install "textflowkit[export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"  # python-docx + reportlab
 curl -X POST "http://127.0.0.1:8767/jobs/$ID/export?formats=docx&formats=pdf"
 ```
 
@@ -816,7 +816,7 @@ segments were translated).
 
 ### Speaker labels
 
-Requires the optional `diarize` extra (`pip install 'textflowkit[diarize]'`) and a
+Requires the optional `diarize` extra (`pip install "textflowkit[diarize] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`) and a
 Hugging Face token with access to the pyannote model. Missing either one **fails
 the job with an actionable message** - verified over both the CLI and MCP.
 

@@ -8,6 +8,7 @@ Core 0.1.20; optional fonts 0.1.6 unchanged. For actual installer acceptance, im
 - Download the Windows installer build's pinned FFmpeg (n9.0.2-27-g7e93014c5b, LGPL shared) from a byte-identical mirror release in this repository after the upstream build was removed. Size, SHA-256, bundled bytes, notices and the v0.1.13 corresponding-source snapshot are unchanged. The Cohere engine and its torch/transformers stack are not bundled in the installer.
 - Sign the Windows installer with Authenticode (publisher Scott Converse) before its checksums are written; earlier installers were unsigned.
 - Align current documentation and site surfaces with v0.1.20 while retaining the historical v0.1.19 installer receipt.
+- Publish on GitHub only. v0.1.20 is not on PyPI, and PyPI stays at 0.1.19. Install commands now use the release wheel URL. The Windows installer was built from the release wheel with the same bundled dependency versions as v0.1.19.
 
 ## v0.1.19 — 2026-10-21
 

@@ -46,8 +46,12 @@ VOID_ELEMENTS = frozenset({
 # every install line, because double quotes are the one form CMD, PowerShell and POSIX sh
 # all strip to the same argv.
 TRANSCRIBE = re.compile(r"^textflowkit transcribe \S+ --formats [\w,]+$")
+# From v0.1.20 releases are GitHub-only (PyPI stays at 0.1.19), so an install
+# names the wheel attached to a release: ``textflowkit[...] @ <release wheel URL>``.
 PIP_INSTALL = re.compile(
-    r'^python -m pip install "textflowkit\[(?P<extra>[^"\]]+)\](?:==[\w.]+)?"$'
+    r'^python -m pip install "textflowkit\[(?P<extra>[^"\]]+)\]'
+    r'(?: @ https://github\.com/scottconverse/textflowkit/releases/download/'
+    r'v(?P<tag>[\w.]+)/textflowkit-(?P=tag)-py3-none-any\.whl)?"$'
 )
 
 # Syntax that only one of CMD, PowerShell and POSIX sh accepts. None of it may appear in

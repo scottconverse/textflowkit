@@ -45,8 +45,19 @@ RULE = re.compile(r"^\s*[-*_]{3,}\s*$")
 # What a one-line product explanation may call the thing it does. Deliberately a
 # family of words: the sentence may be reworded, it may not go away.
 PRODUCT_MARKERS = ("transcription", "transcribe", "transcript", "subtitle", "speech-to-text")
-# The plain install the rest of the project documents (docs/install.md:15).
-PLAIN_INSTALL = "python -m pip install textflowkit"
+# The plain install the rest of the project documents (docs/install.md). From
+# v0.1.20 releases are GitHub-only (PyPI stays at 0.1.19), so the install names
+# the wheel attached to the current release instead of the PyPI project.
+_VERSION = re.search(
+    r'^version = "([^"]+)"',
+    (ROOT / "pyproject.toml").read_text(encoding="utf-8"),
+    re.M,
+).group(1)
+RELEASE_WHEEL = (
+    f"https://github.com/scottconverse/textflowkit/releases/download/v{_VERSION}/"
+    f"textflowkit-{_VERSION}-py3-none-any.whl"
+)
+PLAIN_INSTALL = f'python -m pip install "textflowkit @ {RELEASE_WHEEL}"'
 # ``textflowkit transcribe <source>``, with the source as the first argument.
 TRANSCRIBE = re.compile(r"^textflowkit[ \t]+transcribe[ \t]+(?P<source>\S+)")
 

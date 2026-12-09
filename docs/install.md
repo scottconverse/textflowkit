@@ -2,6 +2,8 @@
 
 Current release: [v0.1.20](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20).
 
+TextFlowKit is published as GitHub releases only, starting with v0.1.20. PyPI stays at 0.1.19, so install from the release wheel URL shown below, not from PyPI by name. The `export` extra still gets the unchanged `textflowkit-fonts` 0.1.6 from PyPI.
+
 v0.1.20 adds the optional Cohere Transcribe 2 engine and a byte-identical FFmpeg download mirror for the Windows installer build. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20).
 
 v0.1.20 adds an optional Cohere Transcribe 2 engine (`--engine cohere`) with word times, 14 languages and two pinned models, `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano`. It needs the new `cohere` extra (torch, torchaudio and transformers 5.27.0 or later), is not part of `all` and is not bundled in the Windows installer. The Windows installer build now downloads its pinned FFmpeg from a byte-identical mirror; the bundled FFmpeg bytes, hash and notices are unchanged. Checkpoint, translation and browser-recovery fixes from v0.1.19, full-workspace AI comparison from v0.1.18 and contextual proofreading from v0.1.17 remain available. Whistle remains the default; no-telemetry controls, streaming and fonts 0.1.6 are unchanged.
@@ -18,7 +20,7 @@ or WSL**.
 
 [Download Windows x64 setup](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/TextFlowKit-0.1.20-windows-x64-setup.exe) · [Matching sources and notices](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20)
 
-The per-user Windows x86_64 installer packages the existing local browser interface for core v0.1.20 and must be built after tagged core publication. Its matching FFmpeg source and notice bundles must be distributed through the [v0.1.20 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20). Use the Python package for the supported developer and integration install path.
+The per-user Windows x86_64 installer packages the existing local browser interface for core v0.1.20 and is built from the wheel attached to the tagged GitHub release. Its matching FFmpeg source and notice bundles must be distributed through the [v0.1.20 release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20). Use the Python package for the supported developer and integration install path.
 
 The installer includes a private embeddable CPython runtime; the
 existing browser UI and its HTTP, export, and streaming dependencies; the pinned
@@ -59,7 +61,7 @@ The local browser workspace **ships in the core package as of v0.1.10**. A
 regular install of the current release carries the `textflowkit-ui` command:
 
 ```bash
-python -m pip install 'textflowkit[http,export]==0.1.20'
+python -m pip install "textflowkit[http,export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-ui
 ```
 
@@ -95,7 +97,7 @@ verified; the public website is static documentation and does not accept streams
 (the WebSocket implementation for the ASGI server):
 
 ```bash
-python -m pip install "textflowkit[streaming]==0.1.20"
+python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 ```
 
 Set `TEXTFLOWKIT_STREAMING=1` to serve it, then open the shipped browser example.
@@ -111,24 +113,24 @@ only the UI's own origin and capability. This is a capability of the two servers
 - **ffmpeg** on `PATH` (ffprobe comes with it)
 - **yt-dlp** — installed as a dependency
 
-For a standard CPU or NVIDIA environment, install from
-[PyPI](https://pypi.org/project/textflowkit/) with
-`python -m pip install textflowkit`. The default engine (Whistle)
+For a standard CPU or NVIDIA environment, install the wheel from the
+[v0.1.20 GitHub release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20) with
+`python -m pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`. The default engine (Whistle)
 pulls no torch; to use the `openai-whisper` torch engine, install the `whisper`
-extra (`python -m pip install 'textflowkit[whisper]'`) and select it with
+extra (`python -m pip install "textflowkit[whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`) and select it with
 `--engine whisper`. For an existing AMD ROCm environment, follow the
 instructions below instead of allowing pip to replace your torch.
 
 ## Default engine: Whistle
 
-A plain `python -m pip install textflowkit` gets Whistle:
+A plain `python -m pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"` gets Whistle:
 
 - **No torch, no extra.** Whistle is a CPU-only native CLI. It downloads a pinned
   native binary and one pinned model (about 17 MB) on first use, outside the
   package and the wheel. Nothing else is required.
 - **Platforms:** Windows x86-64/arm64, Linux x86-64/arm64, and Apple Silicon.
   **Intel Macs are not supported** — the refusal names the explicit `whisper`
-  engine, which you can install with `pip install 'textflowkit[whisper]'`. No WSL
+  engine, which you can install with `pip install "textflowkit[whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`. No WSL
   is involved.
 - **Languages:** `en`, `de`, `fr`, `es`, `it`, `nl`, `pl`. Any other language, or a
   non-CPU device, is refused before anything is fetched. Whistle is never swapped
@@ -180,7 +182,7 @@ torch dependency and is unaffected.)
 Install textflowkit and the engine **without** letting either resolve torch:
 
 ```bash
-pip install textflowkit --no-deps
+pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl" --no-deps
 pip install openai-whisper yt-dlp --no-deps
 pip install tiktoken more-itertools tqdm numba
 ```
@@ -327,7 +329,7 @@ python -m pip install "pyannote.audio==4.0.7" "torch==2.11.0+rocm7.13.0" "torcha
 extra install is the safe path:
 
 ```powershell
-python -m pip install "textflowkit[diarize]"
+python -m pip install "textflowkit[diarize] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 ```
 
 The project declares `pyannote.audio>=4.0`, so this resolves a current compatible
@@ -435,7 +437,7 @@ and the message points at `--engine whisper` for the GPU path.
 Silicon. `faster-whisper` (CTranslate2) is an **opt-in** alternative engine:
 
 ```bash
-python -m pip install "textflowkit[faster-whisper]"
+python -m pip install "textflowkit[faster-whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit transcribe meeting.mp4 --engine faster-whisper
 ```
 
@@ -464,7 +466,7 @@ Install the way the ROCm section above does - without allowing dependency
 resolution:
 
 ```bash
-python -m pip install "textflowkit[faster-whisper]" --no-deps
+python -m pip install "textflowkit[faster-whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl" --no-deps
 python -m pip install faster-whisper
 ```
 
@@ -490,7 +492,7 @@ transcript and needs no engine.
 **opt-in**: it is reached only by naming it, and it is not part of `all`.
 
 ```bash
-python -m pip install "textflowkit[cohere]"
+python -m pip install "textflowkit[cohere] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit transcribe meeting.mp4 --engine cohere
 ```
 

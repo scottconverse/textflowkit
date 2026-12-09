@@ -3,12 +3,13 @@
 Cross-platform media transcription toolkit. **One core, one CLI, thin adapters.**
 
 [Project landing page](https://www.textflowkit.org/) ·
-[PyPI package](https://pypi.org/project/textflowkit/) ·
 [GitHub releases](https://github.com/scottconverse/textflowkit/releases) ·
 [User manual](https://github.com/scottconverse/textflowkit/blob/main/docs/user-manual.md) ·
 [Developer and integration manual](https://github.com/scottconverse/textflowkit/blob/main/docs/adapters.md)
 
 **Current release: [v0.1.20](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20).**
+
+TextFlowKit is published as GitHub releases only, starting with v0.1.20. PyPI stays at 0.1.19, so install from the release wheel URL below, not from PyPI by name. The `export` extra still gets the unchanged `textflowkit-fonts` 0.1.6 from PyPI.
 
 v0.1.20 adds the optional Cohere Transcribe 2 engine and a byte-identical FFmpeg download mirror for the Windows installer build. For actual installer acceptance, immutable candidate identity, checksums and matching sources, see the versioned [WINDOWS-README.md](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-README.md), [WINDOWS-SHA256SUMS](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/WINDOWS-SHA256SUMS) and [release assets](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20). Starting with v0.1.13, Windows distributions have their own checksum manifest; distributions before that change do not carry it.
 
@@ -29,7 +30,7 @@ Requires **Python ≥ 3.10** and **ffmpeg** on `PATH`.
 Windows (PowerShell or CMD):
 
 ```powershell
-python -m pip install textflowkit
+python -m pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit doctor
 textflowkit transcribe .\meeting.mp4 --formats srt,txt --output-dir .\out
 ```
@@ -37,7 +38,7 @@ textflowkit transcribe .\meeting.mp4 --formats srt,txt --output-dir .\out
 macOS or Linux:
 
 ```bash
-python -m pip install textflowkit
+python -m pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit doctor
 textflowkit transcribe ./meeting.mp4 --formats srt,txt --output-dir ./out
 ```
@@ -104,7 +105,7 @@ as you speak. A **runnable, self-hosted browser example** ships at
 No CDN, no analytics, no external fetch. Requires the `streaming` extra:
 
 ```bash
-python -m pip install "textflowkit[streaming]==0.1.20"
+python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 ```
 
 It is **off by default** — with the switch unset the endpoint does not exist — and
@@ -140,7 +141,7 @@ change their access rules frequently. See [docs/sources.md](https://github.com/s
 Requires **Python ≥ 3.10** and **ffmpeg** on `PATH`.
 
 ```bash
-python -m pip install textflowkit
+python -m pip install "textflowkit @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit doctor
 ```
 
@@ -151,7 +152,7 @@ torch. To use the `openai-whisper` engine instead — the ROCm/CUDA/CPU torch
 stack — install the `whisper` extra and name it explicitly:
 
 ```bash
-python -m pip install 'textflowkit[whisper]'
+python -m pip install "textflowkit[whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit transcribe meeting.mp4 --engine whisper --model small
 ```
 
@@ -159,7 +160,7 @@ The optional `cohere` engine runs Cohere Transcribe 2 on the same torch stack
 (14 languages, word times). Install its extra and name it explicitly:
 
 ```bash
-python -m pip install 'textflowkit[cohere]'
+python -m pip install "textflowkit[cohere] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit transcribe meeting.mp4 --engine cohere
 ```
 
@@ -171,15 +172,15 @@ diarization.
 For MCP or the JSON HTTP adapter, install the matching extra:
 
 ```bash
-python -m pip install 'textflowkit[mcp]'    # MCP server
-python -m pip install 'textflowkit[http]'   # JSON HTTP API
+python -m pip install "textflowkit[mcp] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"    # MCP server
+python -m pip install "textflowkit[http] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"   # JSON HTTP API
 ```
 
 PDF/DOCX export is optional. The default wheel stays small; the `export` extra
 installs `textflowkit-fonts` for offline multilingual PDF rendering:
 
 ```bash
-python -m pip install 'textflowkit[export]'
+python -m pip install "textflowkit[export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 ```
 
 ## Windows desktop installer (v0.1.20)
@@ -311,7 +312,7 @@ textflowkit export ./transcript.json --format vtt
 ## Whistle (default engine)
 
 **Whistle is the default engine** as of v0.1.9. It is a native CPU-only CLI that
-needs no PyTorch, so a fresh `pip install textflowkit` stays small and pulls no
+needs no PyTorch, so a fresh install stays small and pulls no
 torch; `openai-whisper` is an explicitly selectable opt-in engine.
 
 ![Whistle bounded block run and durable resume: a decoded PCM WAV is split into 11-second cores with up to 2 seconds of context (each clip ≤ 15 s), each core runs as one owned child with forced telemetry-off flags, a partial checkpoint is written after each core, and a resume validates the source and decoded-WAV hashes then re-runs only the unfinished cores.](https://raw.githubusercontent.com/scottconverse/textflowkit/v0.1.20/docs/assets/whistle-resume.svg)
@@ -375,7 +376,7 @@ and [install guide](https://github.com/scottconverse/textflowkit/blob/main/docs/
 ## Use as an MCP server
 
 ```bash
-python -m pip install 'textflowkit[mcp]'
+python -m pip install "textflowkit[mcp] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-mcp                                  # stdio
 textflowkit-mcp --transport http --port 8766     # Streamable HTTP
 ```
@@ -407,7 +408,7 @@ See [docs/adapters.md](https://github.com/scottconverse/textflowkit/blob/main/do
 ## Use as an HTTP API
 
 ```bash
-python -m pip install 'textflowkit[http]'
+python -m pip install "textflowkit[http] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-http --port 8767
 ```
 
@@ -435,7 +436,7 @@ its own beyond the `http` extra. It ships with the core package as of v0.1.10:
 a regular install of the current release carries it.
 
 ```bash
-python -m pip install 'textflowkit[http,export]==0.1.20'
+python -m pip install "textflowkit[http,export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-ui
 ```
 
@@ -562,10 +563,10 @@ browser. No live optional-backend (translation/diarization) run through the UI i
 claimed, and **no live Linux or macOS UI run was performed here** — those
 platforms are covered by automated tests only, and CI across Windows, Linux, and
 macOS is a separate release gate. Release publication uses the tag
-workflow, which requires successful exact-commit main CI before PyPI uploads and
-creates the public GitHub release only afterward. Check the linked release for
-artifacts and workflow status; local source verification is not a fresh
-PyPI-install or individual-harness receipt.
+workflow, which requires successful exact-commit main CI before anything is
+published. From v0.1.20, releases are published on GitHub only, not on PyPI.
+Check the linked release for artifacts and workflow status; local source
+verification is not a fresh install or individual-harness receipt.
 
 The v0.1.8 release carried four fixes for the 2026-10-01 post-release audit-lite
 (findings AL-001 – AL-004): CLI owning-process startup recovery so an interrupted

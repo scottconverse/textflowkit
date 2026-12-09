@@ -49,7 +49,7 @@ audio buffer is allocated.
 ### Option A — the local browser UI (point and click)
 
 ```bat
-python -m pip install "textflowkit[streaming]==0.1.20"
+python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 set TEXTFLOWKIT_STREAMING=1
 textflowkit-ui
 ```
@@ -65,7 +65,7 @@ first WebSocket message; it is never written into the page, its JavaScript, or a
 ### Option B — the developer HTTP API (programmatic clients)
 
 ```bat
-python -m pip install "textflowkit[streaming]==0.1.20"
+python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 set TEXTFLOWKIT_STREAMING=1
 set TEXTFLOWKIT_API_TOKEN=choose-a-long-random-token
 textflowkit-http --streaming

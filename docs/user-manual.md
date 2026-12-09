@@ -85,10 +85,11 @@ The existing Python install remains the documented route for development and
 integrations:
 
 Install Python 3.10 or later and `ffmpeg`/`ffprobe` on `PATH`. For a standard
-CPU setup, install the current release from PyPI:
+CPU setup, install the current release wheel from GitHub. TextFlowKit is published
+on GitHub only from v0.1.20; PyPI stays at 0.1.19.
 
 ```bash
-python -m pip install 'textflowkit[export,mcp,http]==0.1.20'
+python -m pip install "textflowkit[export,mcp,http] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit --version
 textflowkit doctor
 textflowkit selftest
@@ -141,11 +142,11 @@ native CLI that needs no torch — see
 `openai-whisper` on the torch stack — ROCm
 on AMD, CUDA on NVIDIA, CPU otherwise.
 and `--engine faster-whisper` is an opt-in CPU/Mac engine; it needs
-`pip install "textflowkit[faster-whisper]"` and is not a ROCm replacement.
+`pip install "textflowkit[faster-whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"` and is not a ROCm replacement.
 `--engine cohere` is the opt-in Cohere Transcribe 2 engine on the torch stack; it
-needs `pip install "textflowkit[cohere]"` (see the
+needs `pip install "textflowkit[cohere] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"` (see the
 [install notes](install.md#optional-engine-cohere-transcribe-2)). The
-`whisper` extra (`pip install "textflowkit[whisper]"`) is required for the
+`whisper` extra (`pip install "textflowkit[whisper] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`) is required for the
 openai-whisper engine. The same choice is available as `engine` on the MCP tools
 (`transcribe_media`, `submit_batch_media`) and on the HTTP `/jobs` and
 `/jobs/batch` request bodies. On every surface an unknown engine name, or a
@@ -363,7 +364,7 @@ point from the developer HTTP API, reuses the same pipeline and job store, and i
 served on loopback only.
 
 ```bash
-python -m pip install 'textflowkit[http,export]==0.1.20'
+python -m pip install "textflowkit[http,export] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"
 textflowkit-ui
 ```
 
@@ -465,7 +466,7 @@ and nowhere else.
 
 It is **off by default**: with the switch unset the endpoint
 does not exist. It needs the `streaming` extra
-(`python -m pip install "textflowkit[streaming]==0.1.20"`). This is a capability of the
+(`python -m pip install "textflowkit[streaming] @ https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl"`). This is a capability of the
 **servers**, not the command-line `textflowkit` tool — the CLI never opens a
 microphone. See [streaming.md](streaming.md) for the full contract and the
 programmatic API.
@@ -552,7 +553,7 @@ passes with Whistle's own real speech output.
 ## 9. Release and help
 
 - [v0.1.20 GitHub release](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20)
-- [Core package 0.1.20 on PyPI](https://pypi.org/project/textflowkit/0.1.20/) and [unchanged optional font package 0.1.6](https://pypi.org/project/textflowkit-fonts/0.1.6/)
+- [Core package 0.1.20 wheel](https://github.com/scottconverse/textflowkit/releases/download/v0.1.20/textflowkit-0.1.20-py3-none-any.whl) (GitHub release only, not on PyPI) and [unchanged optional font package 0.1.6 on PyPI](https://pypi.org/project/textflowkit-fonts/0.1.6/)
 - [Release verification procedure](release-checklist.md), [security policy](../SECURITY.md), and [issues](https://github.com/scottconverse/textflowkit/issues)
 
 v0.1.20 adds an optional Cohere Transcribe 2 engine (`--engine cohere`) with word times, 14 languages and two pinned models, `cohere-transcribe-2.0` (default) and `cohere-transcribe-2.0-nano`. It needs the new `cohere` extra (torch, torchaudio and transformers 5.27.0 or later), is not part of `all` and is not bundled in the Windows installer. The Windows installer build now downloads its pinned FFmpeg from a byte-identical mirror; the bundled FFmpeg bytes, hash and notices are unchanged. Checkpoint, translation and browser-recovery fixes from v0.1.19, full-workspace AI comparison from v0.1.18 and contextual proofreading from v0.1.17 remain available. Whistle remains the default; no-telemetry controls, streaming and fonts 0.1.6 are unchanged.
