@@ -507,10 +507,11 @@ this install line.
   the language but does not report it, so the transcript's language is empty.
   Pass `--language` for short clips.
 - Device: the one torch picks (CUDA or ROCm when torch sees a GPU, else CPU).
-  float32 on CPU, bfloat16 on a GPU. Only CPU has been run here; GPU and ROCm
-  are not measured.
-- Word times: yes. Speaker labels: no (`--diarize` with this engine is not
-  measured here). Streaming: no. Custom vocabulary: no.
+  float32 on CPU, bfloat16 on a GPU. Run here on native Windows: CPU, and an
+  AMD Radeon 8060S through ROCm torch 2.13 (`--device cuda`).
+- Word times: yes. Speaker labels: not from the model; `--diarize` adds them
+  (run here with this engine on the AMD GPU). Streaming: no. Custom vocabulary:
+  no.
 - Transcript style: `verbatim` (default) keeps fillers such as "um". The Python
   API also takes `get_engine("cohere", transcript_mode="clean")`, which removes
   them; the command line, MCP and HTTP surfaces use the default.
