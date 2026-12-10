@@ -31,8 +31,10 @@ PYPROJECT = ROOT / "pyproject.toml"
 FASTER_HEADING = "## Optional CPU/Mac engine: faster-whisper"
 
 #: The one spelling every shell accepts. Single quotes are literal in CMD.
-QUOTED_FOR_EVERY_SHELL = '"textflowkit[faster-whisper]"'
-QUOTED_FOR_POWERSHELL_ONLY = "'textflowkit[faster-whisper]'"
+#: The requirement may end with " @ <release wheel URL>" (GitHub-only releases),
+#: so only the opening double quote is pinned.
+QUOTED_FOR_EVERY_SHELL = '"textflowkit[faster-whisper]'
+QUOTED_FOR_POWERSHELL_ONLY = "'textflowkit[faster-whisper]"
 
 #: Phrases that assert an unmeasured guarantee about an existing ROCm install.
 UNMEASURED_GUARANTEES = (

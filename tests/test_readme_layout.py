@@ -51,7 +51,7 @@ PRODUCT_MARKERS = ("transcription", "transcribe", "transcript", "subtitle", "spe
 _VERSION = re.search(
     r'^version = "([^"]+)"',
     (ROOT / "pyproject.toml").read_text(encoding="utf-8"),
-    re.M,
+    re.MULTILINE,
 ).group(1)
 RELEASE_WHEEL = (
     f"https://github.com/scottconverse/textflowkit/releases/download/v{_VERSION}/"
