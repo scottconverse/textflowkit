@@ -274,7 +274,13 @@ packaging and launch are part of the release:
    live UI browser proof in the record is native **Windows**; do not describe it
    as a live Linux or macOS UI run.
 
-## PyPI publication
+## Release publication (GitHub only)
+
+From v0.1.20, TextFlowKit is published as GitHub releases only (owner
+decision, 2026-12-09). Nothing is uploaded to PyPI; PyPI stays at
+`textflowkit` 0.1.19. The `export` extra still installs the unchanged
+`textflowkit-fonts` from PyPI. The workflow file keeps its old name,
+`publish-pypi.yml`, so links to its run history keep working.
 
 After merged-main CI and the local release checks pass, push an annotated final
 version tag (for example `v0.1.13` for this release) on that verified
@@ -293,11 +299,10 @@ exact tagged commit, using
 workflow's `GITHUB_TOKEN` and `actions: read`. A pull-request run, a run for a
 different commit, a run still in progress, or a failed run all stop the build
 before any distribution is built or uploaded, and an API error or an
-unreadable response stops it too. Only then does it build the core
-distributions, resolve the fonts package against PyPI (see the fonts version
-contract below), publish the projects that need publishing — `textflowkit-fonts`
-first, and only when its declared version is new, then `textflowkit` — using
-PyPI Trusted Publishing, then hash the downloaded distributions with
+unreadable response stops it too. Only then does it resolve the fonts package
+against PyPI (see the fonts version contract below) and build the core
+distributions. It uploads nothing to PyPI. The release job then hashes the
+downloaded distributions with
 [`scripts/write_release_manifest.py`](../scripts/write_release_manifest.py) and
 creates a **draft** GitHub release with those exact artifacts plus the resulting
 `SHA256SUMS` asset. Only after the assets are attached does it make that release
@@ -309,10 +314,11 @@ misleading hashes.
 a table inside the release notes, which GitHub generates. Only releases published
 after this step was added have one: v0.1.5 and earlier releases predate it and
 have no manifest to compare.
-No upload token is passed to CI. Both PyPI projects must have trusted publishers
-for owner `scottconverse`, repository `textflowkit`, workflow
-`publish-pypi.yml`, and environment `pypi`. The GitHub `pypi` environment
-should require maintainer approval before an upload job can proceed.
+No upload token is passed to CI, and the workflow has no `pypi` environment,
+no `id-token` permission, and no PyPI upload action. The PyPI trusted publishers
+and the GitHub `pypi` environment from earlier releases are no longer used by
+this workflow. The signed Windows installer and its receipt files are built
+locally and attached to the release afterwards (see the v0.1.20 section).
 
 ### The fonts version contract (issue #15)
 
@@ -331,33 +337,26 @@ anything**.
 the version declared in `packages/textflowkit-fonts/pyproject.toml` and asks
 `https://pypi.org/pypi/textflowkit-fonts/<version>/json`:
 
-- **A 404 for that exact version means it is new.** The release builds the fonts
-  wheel and sdist as usual and the `publish-fonts` job uploads them.
+- **A 404 for that exact version means it is new, and the release stops.**
+  Releases are GitHub-only, but the `export` extra resolves `textflowkit-fonts`
+  from PyPI, so a fonts version that is not on PyPI would leave that extra
+  uninstallable. The build job exits before it builds anything, and the release
+  job also refuses any fonts mode other than a reuse. Where a new fonts version
+  is published is an owner decision that this workflow does not make.
 - **A published version is reused, never rebuilt.** The workflow downloads the
   two files PyPI recorded — the wheel and the sdist — over HTTPS, verifies each
   against the SHA-256 and the size in PyPI's own response, places them in
-  `dist/fonts`, and skips the fonts upload job. The filename already exists on
-  PyPI, PyPI rejects a duplicate upload, and this workflow deliberately does not
-  hide that with `skip-existing`. The GitHub release therefore still carries the
-  four distributions and `SHA256SUMS`, but the fonts files are the published
-  bytes rather than a fresh build.
+  `dist/fonts`. The filename already exists on PyPI, and nothing is uploaded
+  there again. The GitHub release therefore still carries the four
+  distributions and `SHA256SUMS`, but the fonts files are the published bytes
+  rather than a fresh build.
 
-  Skipping the fonts upload does **not** skip the rest of the release. The core
-  upload job needs both the build job and the fonts job, and it carries its own
-  condition because GitHub skips a job whose `needs:` job was skipped: it
-  continues when the fonts job uploaded a new version, or when it was skipped
-  and the resolution reported a reuse, and it refuses to continue for a failed
-  or cancelled fonts upload, a failed build, a cancelled run, or a skipped
-  fonts job that was not a reuse. So a core release can never be published
-  against a fonts version that is not on PyPI. The GitHub release job also
-  carries its own condition, for the same reason: the skip propagation from the
-  reused fonts job reaches it through `publish-main` and its skipped fonts
-  dependency, so an implicit `success()` would suppress the release on the reuse
-  path — v0.1.7 initially skipped the release even though core reached PyPI, and
-  the recovery published it. It runs only on a `success` core upload, using a
-  status check function so the reuse path is not suppressed, while a failed,
-  skipped or cancelled core upload or a cancelled run still leaves the release
-  uncreated.
+  The GitHub release job needs only the build job. Its condition is written
+  out: it runs on a successful build whose fonts resolution reported a reuse,
+  and a failed or cancelled build, a cancelled run, or any other fonts mode
+  leaves the release uncreated. (Before v0.1.20 the release waited for the PyPI
+  uploads; v0.1.7 showed why such conditions are written out rather than left
+  to the implicit `success()`.)
 - **Anything else stops the release before it builds or uploads.** A transient
   or 5xx answer, a response that is not JSON or has no file list, a release whose
   files are not exactly one wheel and one sdist for that version (a partial

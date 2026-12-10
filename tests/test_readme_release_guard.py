@@ -352,16 +352,14 @@ def test_only_the_tag_workflow_runs_the_guard() -> None:
     assert GUARD_SCRIPT not in (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
 
 
-def test_every_upload_job_depends_on_the_guard_that_the_build_job_runs() -> None:
+def test_the_release_job_depends_on_the_guard_that_the_build_job_runs() -> None:
+    """The GitHub release is the only publication (no PyPI from v0.1.20), and
+    it needs the build job, so no release is reached without the README having
+    been checked on this commit."""
     build = _job(PUBLISH, "build")
-    for job in ("publish-fonts", "publish-main"):
-        assert UPLOAD_ACTION in _job(PUBLISH, job), job
-    # Both upload jobs name the guard's job directly, not only through the fonts
-    # job: the core upload waits on the build as well, so no upload can be
-    # reached without the README having been checked on this commit.
-    assert "build" in _needs(_job(PUBLISH, "publish-fonts"))
-    assert "build" in _needs(_job(PUBLISH, "publish-main"))
-    assert build.index(GUARD_SCRIPT) < PUBLISH.index(UPLOAD_ACTION)
+    assert _needs(_job(PUBLISH, "publish-github-release")) == ["build"]
+    assert UPLOAD_ACTION not in PUBLISH
+    assert build.index(GUARD_SCRIPT) < PUBLISH.index("gh release create")
 
 
 def test_the_guard_step_takes_the_tag_from_the_environment() -> None:
@@ -379,7 +377,7 @@ def test_the_guard_step_takes_the_tag_from_the_environment() -> None:
 
 def test_the_checklist_names_both_claims_the_guard_checks() -> None:
     checklist = (ROOT / "docs/release-checklist.md").read_text(encoding="utf-8")
-    section = checklist[checklist.index("## PyPI publication"):]
+    section = checklist[checklist.index("## Release publication (GitHub only)"):]
     assert "verify_readme_release.py" in section
     assert "Current release" in section
     assert "## Status" in section
@@ -389,5 +387,5 @@ def test_the_checklist_keeps_the_erratum_honest() -> None:
     """The uploaded v0.1.5 long description cannot be repaired, and the guard
     has never run against a live tag."""
     checklist = (ROOT / "docs/release-checklist.md").read_text(encoding="utf-8")
-    section = checklist[checklist.index("## PyPI publication"):]
+    section = checklist[checklist.index("## Release publication (GitHub only)"):]
     assert "immutable" in section or "cannot be rewritten" in section

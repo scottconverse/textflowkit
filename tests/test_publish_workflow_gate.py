@@ -1,9 +1,9 @@
-"""The tag publication workflow must gate on CI before it builds or uploads.
+"""The tag publication workflow must gate on CI before it builds or releases.
 
 The runtime behavior of the gate lives in `tests/test_publish_ci_gate.py`; this
 file pins the workflow wiring that makes it effective: the step runs in the
-build job (which every upload job needs), it runs before any distribution is
-built or uploaded, it receives the token through the environment rather than a
+build job (which the GitHub release job needs), it runs before any distribution
+is built or released, it receives the token through the environment rather than a
 command line, and only that job is granted Actions read.
 
 The workflow text is parsed line by line instead of with a YAML library: PyYAML
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISH = (ROOT / ".github/workflows/publish-pypi.yml").read_text(encoding="utf-8")
 GATE_SCRIPT = "scripts/verify_release_ci.py"
-UPLOAD_ACTION = "pypa/gh-action-pypi-publish"
+RELEASE_STEP = "gh release create"
 
 
 def _job(text: str, name: str) -> str:
@@ -64,16 +64,12 @@ def test_the_build_job_runs_the_gate_before_it_builds_anything() -> None:
     assert build.index(GATE_SCRIPT) < build.index("Build distributions")
 
 
-def test_every_upload_job_depends_on_the_gate_that_the_build_job_runs() -> None:
-    assert _job(PUBLISH, "build").index(GATE_SCRIPT) < PUBLISH.index(UPLOAD_ACTION)
-    # The core upload names the build job as well as the fonts upload, so no
-    # upload can run without this commit having passed main CI. A `needs:` list
-    # is spelled as a list there; the ids are read rather than substring-matched.
-    assert _needs(_job(PUBLISH, "publish-fonts")) == ["build"]
-    assert "build" in _needs(_job(PUBLISH, "publish-main"))
-    assert _needs(_job(PUBLISH, "publish-github-release")) == ["publish-main"]
-    for job in ("publish-fonts", "publish-main"):
-        assert UPLOAD_ACTION in _job(PUBLISH, job), job
+def test_the_release_job_depends_on_the_gate_that_the_build_job_runs() -> None:
+    assert _job(PUBLISH, "build").index(GATE_SCRIPT) < PUBLISH.index(RELEASE_STEP)
+    # The GitHub release is the only publication, and it needs the build job, so
+    # no release can be made without this commit having passed main CI.
+    assert _needs(_job(PUBLISH, "publish-github-release")) == ["build"]
+    assert RELEASE_STEP in _job(PUBLISH, "publish-github-release")
 
 
 def test_the_gate_step_passes_the_token_through_the_environment_only() -> None:
@@ -100,8 +96,7 @@ def test_only_the_build_job_is_granted_actions_read() -> None:
     permissions = build[build.index("permissions:"):]
     assert "contents: read" in permissions
     assert "actions: read" in permissions
-    for job in ("publish-fonts", "publish-main", "publish-github-release"):
-        assert "actions: read" not in _job(PUBLISH, job), job
+    assert "actions: read" not in _job(PUBLISH, "publish-github-release")
 
 
 def test_the_workflow_level_permission_stays_read_only_contents() -> None:
@@ -112,7 +107,7 @@ def test_the_workflow_level_permission_stays_read_only_contents() -> None:
 
 def test_the_checklist_names_the_automated_gate_and_its_limits() -> None:
     checklist = (ROOT / "docs/release-checklist.md").read_text(encoding="utf-8")
-    section = checklist[checklist.index("## PyPI publication"):]
+    section = checklist[checklist.index("## Release publication (GitHub only)"):]
     assert "verify_release_ci.py" in section
     assert "exact tagged commit" in section
     assert "live YouTube" in section

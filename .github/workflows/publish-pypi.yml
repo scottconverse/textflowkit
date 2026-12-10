@@ -1,4 +1,9 @@
-name: Publish PyPI
+name: Publish GitHub release
+
+# TextFlowKit is published as GitHub releases only, from v0.1.20 (owner decision,
+# 2026-12-09). PyPI stays at textflowkit 0.1.19. The file keeps its old name so
+# links to this workflow's run history keep working. Nothing here uploads to
+# PyPI: there is no `pypi` environment, no id-token, and no upload action.
 
 on:
   push:
@@ -17,7 +22,8 @@ jobs:
       contents: read
       actions: read
     outputs:
-      # The upload jobs act on this: only a new fonts version may be uploaded.
+      # The release job acts on this: only a reused (already published) fonts
+      # version may be released.
       fonts_mode: ${{ steps.fonts_release.outputs.fonts_mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,9 +44,9 @@ jobs:
             exit 1
           }
       # A distribution's long description is built from the README at this commit
-      # and frozen on upload, so a README that still names an older tag publishes
+      # and frozen into the wheel, so a README that still names an older tag ships
       # a permanently wrong version claim - the v0.1.5 mistake. This runs before
-      # anything is built or uploaded.
+      # anything is built or released.
       - name: Require the README to name the release being published
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -49,12 +55,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/verify_release_ci.py
-      # The fonts package is versioned on its own contract: when the version this
-      # commit declares is already on PyPI, the release reuses those published
-      # files instead of rebuilding them, and the fonts upload job is skipped.
-      # The script decides, downloads and verifies, and stops the release on
-      # anything it cannot verify. It runs before the build so a reuse can never
-      # be overwritten by a local build, and before any upload.
+      # The fonts package is versioned on its own contract. The `export` extra
+      # installs it from PyPI, where textflowkit-fonts 0.1.6 stays published.
+      # When the version this commit declares is already on PyPI, the release
+      # reuses those published files instead of rebuilding them. The script
+      # decides, downloads and verifies, and stops the release on anything it
+      # cannot verify. It runs before the build so a reuse can never be
+      # overwritten by a local build, and before anything is released.
       - name: Resolve the fonts release
         id: fonts_release
         run: |
@@ -70,9 +77,15 @@ jobs:
           python -m build --sdist --wheel --outdir dist/main .
           case "$FONTS_MODE" in
             new)
-              # The declared fonts version is not on PyPI, so this release
-              # publishes it.
-              python -m build --sdist --wheel --outdir dist/fonts packages/textflowkit-fonts
+              # The declared fonts version is not on PyPI. Releases are
+              # GitHub-only, and the `export` extra resolves textflowkit-fonts
+              # from PyPI, so a new fonts version would leave that extra
+              # uninstallable. Stop: where a new fonts version is published is
+              # an owner decision that this workflow does not make.
+              echo "textflowkit-fonts declares a version that is not on PyPI;" >&2
+              echo "releases are GitHub-only, so the export extra could not install it." >&2
+              echo "Keep the published fonts version, or decide where new fonts are published." >&2
+              exit 1
               ;;
             reuse)
               # dist/fonts holds the published files, fetched and verified
@@ -93,80 +106,18 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  publish-fonts:
+  publish-github-release:
+    # The GitHub release is the only publication. It runs on a successful build
+    # that reused the published fonts version, and nothing else: a failed or
+    # cancelled build, a cancelled run, and any fonts mode other than `reuse`
+    # leave no release, so a release can never point the `export` extra at a
+    # fonts version that is not on PyPI. The build job already stops on `new`;
+    # the fonts check here is a second, independent guard.
     needs: build
-    # Only a new fonts version is uploaded. A reused one is already on PyPI, and
-    # PyPI rejects a duplicate filename; this workflow deliberately does not
-    # skip such an upload, so the job must not run at all.
-    if: needs.build.outputs.fonts_mode == 'new'
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: distributions
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-        with:
-          packages-dir: dist/fonts/
-
-  publish-main:
-    # The core upload needs the build as well as the fonts job. On a reuse the
-    # fonts job is *skipped*, and GitHub skips a job whose `needs:` job was
-    # skipped unless the job's `if` uses a status check function - `cancelled()`
-    # below. That is why the condition is written out instead of left implicit:
-    # an implicit `success()` would lose to the skip propagation and the reuse
-    # path would upload nothing and publish no release.
-    #
-    # `always()` would also defeat the skip propagation, but it runs the job in
-    # a cancelled run too, so it is not used.
-    #
-    # Core may continue past the fonts job only when that job uploaded a new
-    # fonts version or was skipped because the release reuses published files. A
-    # failed or cancelled fonts upload, a failed build, a cancelled run, and a
-    # skipped fonts job that was not a reuse all leave core unpublished, so a
-    # core release cannot advertise a fonts version that is not on PyPI.
-    needs: [build, publish-fonts]
     if: >-
       ${{ !cancelled()
           && needs.build.result == 'success'
-          && (needs.publish-fonts.result == 'success'
-              || (needs.publish-fonts.result == 'skipped'
-                  && needs.build.outputs.fonts_mode == 'reuse')) }}
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: distributions
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-        with:
-          packages-dir: dist/main/
-
-  publish-github-release:
-    # The release exists only to advertise a core version that is on PyPI, so it
-    # runs exactly on a successful core upload and nothing else. The condition is
-    # written out rather than left implicit for the same reason as the core
-    # upload above: a status check function must defeat skip propagation. An
-    # implicit `success()` here is still subject to it, and on a reused fonts
-    # release the workflow-wide propagation from the *skipped* fonts job reaches
-    # this job through `publish-main` and its skipped fonts dependency - v0.1.7
-    # initially skipped the release even though core reached PyPI, and the
-    # recovery published it.
-    #
-    # `always()` would also defeat the propagation, but it runs the job in a
-    # cancelled run too, so it is not used. Only a `success` core upload reaches
-    # the release: a failed, skipped or cancelled core upload, a cancelled run,
-    # and a build that did not succeed all leave no public release, so the
-    # release can never advertise a core version that is not on PyPI.
-    needs: publish-main
-    if: >-
-      ${{ !cancelled() && needs.publish-main.result == 'success' }}
+          && needs.build.outputs.fonts_mode == 'reuse' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -208,7 +159,7 @@ jobs:
           python scripts/write_release_manifest.py \
             --output SHA256SUMS --version "$RELEASE_TAG" --fonts-version "$FONTS_VERSION" \
             dist/main/* dist/fonts/*
-      - name: Create draft with the exact PyPI distributions
+      - name: Create draft with the exact built distributions
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}

@@ -4,7 +4,8 @@
 the wiring that makes it reach a downloader: it is generated from the
 distributions downloaded for the GitHub release, after that download and before
 the draft is created, it is attached to the draft alongside the exact four
-distributions, and it never reaches PyPI.
+distributions, and nothing is uploaded to PyPI (GitHub releases only, from
+v0.1.20).
 
 The workflow text is parsed line by line instead of with a YAML library: PyYAML
 is not a dependency of the published package or of the `dev` test extra, so a
@@ -100,14 +101,16 @@ def _python_condition(condition: str) -> str:
     return body
 
 
-def _release_runs(*, core: str, cancelled: bool) -> bool:
-    """Would the release job run, given the core upload's result?
+def _release_runs(*, build: str, mode: str = "reuse", cancelled: bool) -> bool:
+    """Would the release job run, given the build's result and fonts mode?
 
-    `core` is the `needs.publish-main.result` value GitHub reports (`success`,
-    `failure`, `skipped`, `cancelled`). This evaluates the job's own condition
-    only: the platform's skip propagation is the reason the condition exists.
+    `build` is the `needs.build.result` value GitHub reports (`success`,
+    `failure`, `skipped`, `cancelled`); `mode` is the build's `fonts_mode`
+    output. This evaluates the job's own condition only.
     """
-    needs = SimpleNamespace(publish_main=SimpleNamespace(result=core))
+    needs = SimpleNamespace(
+        build=SimpleNamespace(result=build, outputs=SimpleNamespace(fonts_mode=mode)),
+    )
     return bool(
         eval(_python_condition(_condition(_job(PUBLISH, RELEASE_JOB))),
              {"__builtins__": {}}, {"needs": needs, "cancelled": cancelled})
@@ -150,7 +153,7 @@ def test_the_draft_attaches_the_manifest_alongside_the_exact_distributions() -> 
     assert "gh release edit" in _job(PUBLISH, RELEASE_JOB)
 
 
-def test_the_manifest_is_written_outside_the_directories_published_to_pypi() -> None:
+def test_the_manifest_is_written_outside_the_distribution_directories() -> None:
     step = _single_step(_job(PUBLISH, RELEASE_JOB), MANIFEST_SCRIPT)
     match = re.search(r"--output\s+(\S+)", step)
     assert match is not None, "the manifest step must name its output file"
@@ -159,11 +162,9 @@ def test_the_manifest_is_written_outside_the_directories_published_to_pypi() -> 
         assert not match.group(1).startswith(packages_dir)
 
 
-def test_the_manifest_is_not_uploaded_to_pypi() -> None:
-    for job in ("publish-fonts", "publish-main"):
-        block = _job(PUBLISH, job)
-        assert MANIFEST not in block, job
-        assert MANIFEST_SCRIPT not in block, job
+def test_nothing_is_uploaded_to_pypi() -> None:
+    assert "pypa/gh-action-pypi-publish" not in PUBLISH
+    assert "environment: pypi" not in PUBLISH
 
 
 def test_the_manifest_step_pins_the_release_version_from_the_tag() -> None:
@@ -172,36 +173,28 @@ def test_the_manifest_step_pins_the_release_version_from_the_tag() -> None:
     assert '"$RELEASE_TAG"' in step
 
 
-# --- the release cannot be suppressed by a skipped fonts job ------------------
+# --- the release follows a successful build only ----------------------------
 
 
-def test_the_release_job_survives_a_skipped_fonts_job_with_a_status_check() -> None:
-    """The release needs `publish-main` by name, but the workflow-wide skip
-    propagation from a *reused* fonts release reaches it through `publish-main`
-    and its skipped fonts dependency, so its `if` must use a status check
-    function. An implicit `success()` loses to that propagation: v0.1.7
-    initially skipped the release even though core reached PyPI, and the
-    recovery published it.
-    """
+def test_the_release_job_condition_is_written_out() -> None:
     condition = _condition(_job(PUBLISH, RELEASE_JOB))
 
     assert "!cancelled()" in condition
-    assert "needs.publish-main.result" in condition
+    assert "needs.build.result" in condition
 
 
-def test_a_successful_core_upload_still_publishes_the_release_on_the_reuse_path() -> None:
-    """Fonts skipped upstream (reuse) -> core succeeded -> the release must run."""
-    assert _release_runs(core="success", cancelled=False)
+def test_a_successful_build_publishes_the_release() -> None:
+    assert _release_runs(build="success", cancelled=False)
 
 
-def test_a_core_upload_that_did_not_succeed_cannot_publish_the_release() -> None:
-    assert not _release_runs(core="failure", cancelled=False)
-    assert not _release_runs(core="skipped", cancelled=False)
-    assert not _release_runs(core="cancelled", cancelled=False)
+def test_a_build_that_did_not_succeed_cannot_publish_the_release() -> None:
+    assert not _release_runs(build="failure", cancelled=False)
+    assert not _release_runs(build="skipped", cancelled=False)
+    assert not _release_runs(build="cancelled", cancelled=False)
 
 
 def test_a_cancelled_run_cannot_publish_the_release() -> None:
-    assert not _release_runs(core="success", cancelled=True)
+    assert not _release_runs(build="success", cancelled=True)
 
 
 def test_the_release_job_keeps_its_write_scope_and_no_pypi_environment() -> None:
@@ -218,8 +211,8 @@ def test_readme_describes_the_manifest_asset_rather_than_an_unspecified_hash_lis
     assert "The release lists their SHA-256 hashes." not in README
 
 
-def test_the_checklist_names_the_manifest_it_compares_against_pypi() -> None:
-    section = CHECKLIST[CHECKLIST.index("## PyPI publication"):]
+def test_the_checklist_names_the_manifest_asset() -> None:
+    section = CHECKLIST[CHECKLIST.index("## Release publication (GitHub only)"):]
     assert MANIFEST in section
     assert "asset" in section
 
@@ -248,6 +241,6 @@ def test_readme_scopes_every_manifest_claim_to_releases_after_the_change() -> No
 
 def test_the_checklist_marks_earlier_releases_as_having_no_manifest() -> None:
     """The maintainer must not hunt for a `SHA256SUMS` asset on v0.1.5."""
-    section = CHECKLIST[CHECKLIST.index("## PyPI publication"):]
+    section = CHECKLIST[CHECKLIST.index("## Release publication (GitHub only)"):]
     assert MANIFEST in section
     assert any(marker in section for marker in ABSENCE_MARKERS), section

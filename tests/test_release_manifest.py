@@ -57,7 +57,7 @@ FUTURE_WORK_MARKERS = ("does not yet", "no workflow change", "still republishes"
 
 
 def _publication_section() -> str:
-    return CHECKLIST.read_text(encoding="utf-8").split("## PyPI publication", 1)[1]
+    return CHECKLIST.read_text(encoding="utf-8").split("## Release publication (GitHub only)", 1)[1]
 
 
 def _write(path: Path, data: bytes) -> Path:
