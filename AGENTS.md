@@ -16,9 +16,9 @@ Whenever DeepSeek is selected for coding work on TextFlowKit, use native **headl
 
 **Do not use `scripts/run_deepseek_worker.py`, another custom agent loop, or Claude Code for this work.** If the approved setup is missing, blocked or broken after restart, inspect/repair it within authorization or report the concrete blocker; never silently fall back, change the model, change effort, or bypass safeguards.
 
-Use the dedicated worker worktree, separate CODEX_HOME/profile/temp directories, allowlisted environment and supported Windows workspace-write sandbox. No personal auth/settings/hooks/MCP configuration copied; no inherited provider/GitHub tokens; no nested workers or publishing. A worktree isolates changes, not all disk reads. Supply a scoped brief through stdin and retain native Codex events, provider model/reasoning evidence and actual tool results.
+Give the worker a separate Git worktree and a scoped brief. It runs with full disk access and no sandbox, so name the files it may change and keep secrets out of the brief. No nested workers or publishing. Keep the receipt, events and actual tool results.
 
-Read `docs/deepseek-worker.md` before the next DeepSeek unit and after restart. Verified local launcher: `C:\Users\scott\Documents\Codex\2026-09-21\re\outputs\headless-codex-deepseek-20261019\run-codex.ps1`; local state and evidence are alongside it. This selects the harness whenever DeepSeek is used; it does not make DeepSeek the default for unrelated work.
+Read `docs/deepseek-worker.md` before the next DeepSeek unit and after restart. Launcher: `C:\Users\scott\.codex\skills\openai-multi-agent\scripts\run_ollama_code_worker.py`. This selects the harness whenever DeepSeek is used; it does not make DeepSeek the default for unrelated work.
 
 This does not change the application's transcription or AI-cleanup defaults. Whistle remains the default transcription engine.
 
