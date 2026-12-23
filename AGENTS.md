@@ -8,7 +8,7 @@ The main assistant coordinates, plans and oversees. A worker invoked for an impl
 
 ## Model selection
 
-Follow Scott's active task selection; do not impose a project-wide Ollama default. His normal substantial-work/coordination preference is gpt-6.1-sol at medium, with gpt-6-luna at xhigh for small bounded work when available. Do not spawn a worker merely to switch models or add providers without authorization.
+This project sets no fixed model for any job. The lead session decides how to do the work. If Scott names a model, use that model. Do not spawn a worker merely to switch models or add providers without authorization.
 
 ## Required harness for all TextFlowKit DeepSeek coding (owner directive, 2026-10-19)
 
