@@ -1,6 +1,6 @@
 # textflowkit
 
-Cross-platform media transcription toolkit. **One core, one CLI, thin adapters.**
+TextFlowKit turns meeting video and audio into timestamped transcripts and subtitles for people and developers who run it locally. [A Fork Commons project](https://forkcommons.org/projects/textflowkit.html). **One core, one CLI, thin adapters.**
 
 [Project landing page](https://www.textflowkit.org/) ·
 [GitHub releases](https://github.com/scottconverse/textflowkit/releases) ·
