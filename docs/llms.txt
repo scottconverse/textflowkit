@@ -1,0 +1,20 @@
+# TextFlowKit
+
+> Open source software (Apache-2.0) that turns meeting video and audio into timestamped transcripts and subtitles on your own computer. A Fork Commons project.
+
+TextFlowKit is for people and developers who run it locally. Give it a file or a supported web address. It has a command line tool, a Python API, an MCP server, an HTTP API and a local browser workspace. This website does not run the transcription.
+
+## Get it
+
+- Price: free
+- Current release: v0.1.20, published on GitHub only
+- Windows x64 installer, or the Python wheel (Python 3.10 or newer, with ffmpeg)
+- [Download v0.1.20](https://github.com/scottconverse/textflowkit/releases/tag/v0.1.20)
+
+## Pages
+
+- [Overview](https://www.textflowkit.org/)
+- [Install steps](https://github.com/scottconverse/textflowkit/blob/main/docs/install.md)
+- [User manual](https://github.com/scottconverse/textflowkit/blob/main/docs/user-manual.md)
+- [Privacy](https://github.com/scottconverse/textflowkit/blob/main/docs/privacy.md)
+- [Source code](https://github.com/scottconverse/textflowkit)
