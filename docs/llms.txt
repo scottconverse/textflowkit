@@ -4,6 +4,10 @@
 
 TextFlowKit is for people and developers who run it locally. Give it a file or a supported web address. It has a command line tool, a Python API, an MCP server, an HTTP API and a local browser workspace. This website does not run the transcription.
 
+## AI agents
+
+An AI agent can use TextFlowKit through its MCP server (`textflowkit-mcp`) or HTTP API. Nothing connects until the operator adds it. Reading this site is welcome; training AI models on it is not permitted (ai-train=no).
+
 ## Get it
 
 - Price: free
